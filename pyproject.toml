@@ -21,6 +21,7 @@ meety-bench = "meety.bench.cli:main"
 meety-seed = "meety.company.seed:main"
 meety-sql-eval = "meety.agent.eval:main"
 meety-sql-evalgen = "meety.agent.evalgen:main"
+meety-minutes-eval = "meety.minutes.eval:main"
 
 [project.optional-dependencies]
 whisper = [

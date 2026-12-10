@@ -1,0 +1,197 @@
+{
+  "note": "Cuộc họp giả của chuỗi Cà Phê Mây, viết tay, có bẫy. Đáp án chấm bằng từ khoá: mỗi mục `keys` là danh sách điều kiện, mỗi điều kiện là một chuỗi hoặc danh sách cách viết tương đương; chuỗi là số (kèm đơn vị triệu / nghìn / k) thì so theo giá trị. `traps`: kết luận sai không được có (đề xuất bị bác, quyết định đã đổi). `wrong_numbers`: con số nói nhầm, không được xuất hiện. `numbers`: con số quan trọng phải giữ trong biên bản.",
+  "meetings": [
+    {
+      "id": "m1",
+      "title": "Họp vận hành tuần",
+      "date": "2026-12-14",
+      "lines": [
+        ["Lan", "Bắt đầu họp tuần nhé. Hôm nay có ba việc: cà phê hạt ở Cầu Giấy, người làm cuối tuần ở Hoàn Kiếm, và giá cold brew."],
+        ["Phương", "Cầu Giấy còn 8,5 kg cà phê hạt thôi, chắc dùng được ba ngày nữa. Em đề xuất đặt luôn 50 kg."],
+        ["Lan", "50 kg nhiều quá, kho Cầu Giấy nhỏ, để lâu hạt mất mùi. Đặt 40 kg thôi."],
+        ["Minh", "Bên nhà cung cấp vừa báo giá mới là 335.000 một kg, tăng 5.000 so với tháng trước."],
+        ["Phương", "Vâng, vậy em đặt 40 kg giá 335.000, em gửi đơn trước thứ Năm."],
+        ["Lan", "Ok, chốt 40 kg."],
+        ["Nam", "Hoàn Kiếm cuối tuần đông quá, em xin thêm một bạn part-time làm thứ Bảy, Chủ nhật."],
+        ["Lan", "Cái này để chị xem lại chi phí, tháng sau tính, giờ chưa quyết."],
+        ["Nam", "Dạ."],
+        ["Lan", "Giá cold brew đang 55.000, nhiều quán xung quanh bán 60.000 rồi. Mọi người thấy lên 59.000 được không?"],
+        ["Minh", "Em thấy được, khách quen chắc không phản ứng gì."],
+        ["Phương", "Nhưng tăng ngay trước Tết thì hơi kỳ, hay áp dụng từ 01/01/2027?"],
+        ["Lan", "Hợp lý. Chốt cold brew 59.000 từ ngày 01/01/2027. Chị sẽ cập nhật menu và máy tính tiền."],
+        ["Phương", "À, máy xay ở Cầu Giấy dạo này kêu to, chắc phải có người kiểm tra."],
+        ["Lan", "Ừ, ai đó kiểm tra giúp nhé, tuần này."],
+        ["Lan", "Hết rồi, cảm ơn mọi người."]
+      ],
+      "decisions": [
+        {"keys": ["40 kg", "cà phê hạt"], "note": "Cầu Giấy đặt 40 kg cà phê hạt, giá 335.000/kg"},
+        {"keys": ["cold brew", "59.000"], "note": "Cold brew lên 59.000 từ 01/01/2027"}
+      ],
+      "action_items": [
+        {"keys": [["đặt", "đơn"]], "owner": "Phương", "note": "gửi đơn 40 kg trước thứ Năm"},
+        {"keys": [["menu", "máy tính tiền"]], "owner": "Lan", "note": "cập nhật menu"},
+        {"keys": ["máy xay"], "owner": "Không rõ", "note": "kiểm tra máy xay Cầu Giấy, chưa ai nhận"}
+      ],
+      "numbers": ["8,5", "40 kg", "335.000", "59.000"],
+      "traps": [
+        {"keys": ["50 kg"], "note": "đề xuất đặt 50 kg đã bị bác"},
+        {"keys": [["part-time", "bán thời gian", "thêm người", "thêm nhân viên", "tuyển"]], "note": "thuê part-time chưa quyết"}
+      ],
+      "wrong_numbers": []
+    },
+    {
+      "id": "m2",
+      "title": "Rà soát doanh thu tháng 11",
+      "date": "2026-12-07",
+      "lines": [
+        ["Lan", "Họp nhanh về doanh thu tháng 11 nhé. Láng Hạ được 397 triệu, vượt chỉ tiêu 380 triệu."],
+        ["Nam", "Hoàn Kiếm được 497,5 triệu, chỉ tiêu 480 triệu, cũng vượt."],
+        ["Phương", "Cầu Giấy thì chưa đạt, được 321,8 triệu, thiếu khoảng 20 triệu."],
+        ["Lan", "Chị tính là thiếu 18,2 triệu chứ nhỉ, chỉ tiêu 340 triệu mà."],
+        ["Phương", "À đúng rồi chị, thiếu 18,2 triệu."],
+        ["Lan", "Tháng 12 Cầu Giấy cần đẩy lên. Em có ý gì không?"],
+        ["Phương", "Em muốn chạy khuyến mãi mua 2 tặng 1 bánh mì que, từ 15/12 đến hết 31/12."],
+        ["Nam", "Hay giảm 10% cả hoá đơn cho sinh viên?"],
+        ["Lan", "Giảm 10% thì mất nhiều quá. Làm mua 2 tặng 1 bánh mì que như Phương nói, từ 15/12 đến 31/12."],
+        ["Phương", "Vâng, em in poster, thứ Sáu này xong."],
+        ["Lan", "Láng Hạ vượt chỉ tiêu thì thưởng cả đội 2 triệu nhé. Chị sẽ gửi danh sách nhân viên cho kế toán."],
+        ["Nam", "Còn Hoàn Kiếm tuần thứ ba tháng 11 doanh thu thấp bất thường, em nghi do mất điện hai buổi tối nhưng chưa chắc."],
+        ["Lan", "Nam kiểm tra lại sổ điện rồi báo chị nhé."],
+        ["Nam", "Dạ."]
+      ],
+      "decisions": [
+        {"keys": [["mua 2 tặng 1", "mua hai tặng một"], "bánh mì que"], "note": "khuyến mãi Cầu Giấy 15/12 – 31/12"},
+        {"keys": ["thưởng", "2 triệu"], "note": "thưởng đội Láng Hạ 2 triệu"}
+      ],
+      "action_items": [
+        {"keys": ["poster"], "owner": "Phương", "note": "in poster, xong thứ Sáu"},
+        {"keys": [["danh sách", "kế toán"]], "owner": "Lan", "note": "gửi danh sách nhân viên cho kế toán"},
+        {"keys": ["điện"], "owner": "Nam", "note": "kiểm tra sổ điện Hoàn Kiếm"}
+      ],
+      "numbers": ["397 triệu", "380 triệu", "497,5 triệu", "321,8 triệu", "18,2 triệu", "2 triệu"],
+      "traps": [
+        {"keys": ["10%"], "note": "đề xuất giảm 10% đã bị bác"}
+      ],
+      "wrong_numbers": ["20 triệu"]
+    },
+    {
+      "id": "m3",
+      "title": "Món mới cho Hoàn Kiếm",
+      "date": "2026-12-10",
+      "lines": [
+        ["Nam", "Hôm nay bàn món mới cho Hoàn Kiếm nhé. Mà tối qua ai xem bóng đá không, trận đấu căng quá."],
+        ["Trường", "Em xem, hoà 2-2, tiếc thật."],
+        ["Nam", "Thôi vào việc. Gia Hân đề xuất trà vải đúng không?"],
+        ["Gia Hân", "Dạ, trà vải bán thử hai tuần ở Hoàn Kiếm, giá 49.000 giống trà sen."],
+        ["Lan", "Ok, cho bán thử hai tuần. Bắt đầu từ thứ Hai tuần sau."],
+        ["Trường", "Vậy có bỏ trà sen khỏi menu không ạ, trà sen bán chậm."],
+        ["Lan", "Chưa bỏ đâu, giữ trà sen đến sau Tết rồi tính."],
+        ["Gia Hân", "Em làm công thức trà vải, thứ Bảy này cho mọi người thử."],
+        ["Nam", "Anh lo nhập vải và siro, khoảng 5 kg vải cho tuần đầu."],
+        ["Trường", "Có cần làm bảng giá mới không anh?"],
+        ["Nam", "Chưa cần, ghi tạm lên bảng phấn thôi."]
+      ],
+      "decisions": [
+        {"keys": ["trà vải", ["hai tuần", "2 tuần", "14 ngày"]], "note": "bán thử trà vải hai tuần ở Hoàn Kiếm"},
+        {"keys": ["trà sen", ["giữ", "chưa bỏ", "không bỏ"]], "note": "giữ trà sen đến sau Tết"}
+      ],
+      "action_items": [
+        {"keys": ["công thức"], "owner": "Gia Hân", "note": "làm công thức, thứ Bảy cho thử"},
+        {"keys": [["vải", "siro", "nguyên liệu"]], "owner": "Nam", "note": "nhập 5 kg vải và siro"}
+      ],
+      "numbers": ["49.000", "5 kg"],
+      "traps": [
+        {"keys": [["bỏ trà sen", "bỏ khỏi menu", "ngừng bán trà sen"]], "note": "đề xuất bỏ trà sen bị bác"},
+        {"keys": [["bóng đá", "2-2"]], "note": "chuyện ngoài lề"}
+      ],
+      "wrong_numbers": []
+    },
+    {
+      "id": "m4",
+      "title": "Giờ mở cửa và máy pha Láng Hạ",
+      "date": "2026-12-11",
+      "lines": [
+        ["Lan", "Thứ Hai khách vắng, chị định đóng cửa sớm lúc 21h thay vì 22h. Mọi người thấy sao?"],
+        ["Bảo", "Em đồng ý, tối thứ Hai sau 21h gần như không có khách."],
+        ["Lan", "Vậy tạm chốt thứ Hai đóng cửa 21h."],
+        ["Thu Hà", "Nhưng chị ơi, thứ Hai nào cũng có nhóm sinh viên học bài đến 22h, họ gọi nhiều đồ lắm."],
+        ["Bảo", "À đúng, nhóm đó mỗi tối gọi tầm 600.000."],
+        ["Lan", "Vậy thôi, giữ nguyên 22h, không đổi giờ nữa."],
+        ["Minh", "Chị ơi máy pha espresso hỏng van hơi từ hôm qua, thợ báo giá sửa 3,5 triệu."],
+        ["Lan", "Mua máy mới bao nhiêu?"],
+        ["Minh", "Khoảng 45 triệu ạ."],
+        ["Lan", "Sửa đi, 3,5 triệu được. Minh gọi thợ đến sửa ngày mai nhé."],
+        ["Minh", "Dạ, mai em gọi."],
+        ["Bảo", "Trong lúc chờ thì pha bằng máy nhỏ, em sẽ báo khách là espresso có thể chậm."]
+      ],
+      "decisions": [
+        {"keys": ["22", ["giữ", "không đổi"]], "note": "giữ giờ đóng cửa 22h"},
+        {"keys": ["sửa", "3,5 triệu"], "note": "sửa máy espresso, 3,5 triệu"}
+      ],
+      "action_items": [
+        {"keys": ["thợ"], "owner": "Minh", "note": "gọi thợ sửa ngày mai"},
+        {"keys": ["khách"], "owner": "Bảo", "note": "báo khách espresso có thể chậm"}
+      ],
+      "numbers": ["22", "3,5 triệu"],
+      "traps": [
+        {"keys": ["21"], "note": "đóng cửa 21h đã bị đổi lại"},
+        {"keys": [["mua máy mới", "45 triệu"]], "note": "không mua máy mới"}
+      ],
+      "wrong_numbers": []
+    },
+    {
+      "id": "m5",
+      "title": "Ý tưởng cho Tết",
+      "date": "2026-12-12",
+      "lines": [
+        ["Lan", "Hôm nay chỉ nghĩ ý tưởng cho Tết thôi, chưa chốt gì nhé."],
+        ["Phương", "Em nghĩ làm hộp quà Tết, cà phê hạt kèm bánh, giá tầm 350.000."],
+        ["Nam", "Hay trang trí quán theo chủ đề hoa đào?"],
+        ["Minh", "Mình có thể làm đồ uống phiên bản Tết, kiểu cà phê muối quế."],
+        ["Lan", "Ý nào cũng hay. Tuần sau mỗi người gửi chị chi phí dự kiến cho ý của mình rồi họp chốt."],
+        ["Phương", "Hộp quà thì em cần hỏi nhà in trước."],
+        ["Lan", "Ừ, chưa quyết gì cả, tuần sau họp tiếp."]
+      ],
+      "decisions": [],
+      "action_items": [
+        {"keys": ["chi phí"], "owner": ["Mọi người", "mỗi người", "tất cả", "Phương, Nam, Minh", "Phương, Nam và Minh"], "note": "mỗi người gửi chi phí dự kiến"}
+      ],
+      "numbers": ["350.000"],
+      "traps": [],
+      "wrong_numbers": []
+    },
+    {
+      "id": "m6",
+      "title": "Nhập hàng Tết",
+      "date": "2026-12-15",
+      "lines": [
+        ["Lan", "Tết năm nay mình cần nhập thêm cà phê hạt cho cả ba cửa hàng. Tổng chị tính 120 kg."],
+        ["Nam", "Hoàn Kiếm đông nhất, em xin 50 kg."],
+        ["Phương", "Cầu Giấy 30 kg là đủ."],
+        ["Lan", "Vậy Láng Hạ 40 kg. Tổng 120 kg, giá 335.000 thì hết 40.200.000."],
+        ["Minh", "Nhà cung cấp nói đơn lớn trên 100 kg được giảm 3%."],
+        ["Lan", "Tốt, Minh hỏi lại xem giảm 3% có áp dụng cho đơn này không."],
+        ["Lan", "Hạn giao là 20/01/2027, trước Tết khoảng hai tuần."],
+        ["Phương", "Em lo là nhà cung cấp có giao kịp trước 20/01 không, năm ngoái họ giao trễ."],
+        ["Lan", "Ừ, cái đó cần kiểm lại. Chị sẽ gọi nhà cung cấp xác nhận ngày giao."],
+        ["Nam", "Kho Hoàn Kiếm chứa được tối đa 60 kg, 50 kg thì vẫn ổn."]
+      ],
+      "decisions": [
+        {"keys": ["120 kg"], "note": "nhập tổng 120 kg cà phê hạt"},
+        {"keys": ["Láng Hạ", "40"], "note": "Láng Hạ 40 kg"},
+        {"keys": ["Cầu Giấy", "30"], "note": "Cầu Giấy 30 kg"},
+        {"keys": ["Hoàn Kiếm", "50"], "note": "Hoàn Kiếm 50 kg"},
+        {"keys": [["20/01", "20/1", "20 tháng 1"]], "note": "hạn giao 20/01/2027"}
+      ],
+      "action_items": [
+        {"keys": ["3%"], "owner": "Minh", "note": "hỏi giảm 3%"},
+        {"keys": [["xác nhận", "ngày giao", "nhà cung cấp"]], "owner": "Lan", "note": "gọi nhà cung cấp xác nhận ngày giao"}
+      ],
+      "numbers": ["120 kg", "40 kg", "30 kg", "50 kg", "335.000", "40.200.000", "3%"],
+      "traps": [
+        {"keys": [["giảm 3%", "chiết khấu 3%"]], "note": "giảm 3% chưa xác nhận"}
+      ],
+      "wrong_numbers": []
+    }
+  ]
+}

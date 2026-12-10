@@ -2,7 +2,7 @@
 
 Trợ lý AI dự họp Google Meet cho tiếng Việt: chép lời, trả lời bằng dữ liệu, biên bản có số liệu đúng.
 
-> **Trạng thái:** đã có agent trả lời bằng dữ liệu (Text-to-SQL) và khung bộ đo chép lời. Bot vào Meet, biên bản và trí nhớ chưa làm.
+> **Trạng thái:** đã có agent trả lời bằng dữ liệu (Text-to-SQL), viết biên bản từ bản chép lời, và khung bộ đo chép lời. Bot vào Meet và trí nhớ chưa làm.
 
 ## Meety sẽ làm gì
 
@@ -77,6 +77,27 @@ Những gì đọc được từ các lần chạy:
 - Còn sai: "Lợi nhuận tháng 11" vẫn bị tính bằng doanh thu trừ tiền nhập hàng.
 - Hạn chế: các bản được sửa dựa trên chính bộ hard, nên 33/34 cao hơn thực tế; bộ giữ riêng ở trên đo lại cho đúng.
 
+## Biên bản sau họp
+
+Từ bản chép lời, mô hình trả về biên bản theo khuôn JSON cố định ([writer.py](src/meety/minutes/writer.py)): kết luận đã chốt, từng vấn đề kèm đủ con số, việc cần làm (ai làm, hạn), mục cần kiểm lại. Biên bản được đổi thành văn bản để gửi Telegram.
+
+Bộ chấm ([6 cuộc họp](evals/minutes/meetings.json), viết tay) cài sẵn các bẫy thường gặp trong họp thật: đề xuất bị bác, con số nói nhầm rồi sửa, quyết định chốt rồi đổi lại, việc không ai nhận, chuyện bóng đá ngoài lề, và một cuộc họp không chốt gì. Chấm **hoàn toàn bằng code**, không dùng mô hình chấm mô hình: so từ khoá, con số so theo giá trị ("3,5 triệu" = "3.500.000"), số bịa là số không có trong bản chép lời.
+
+| Mô hình | Lượt | Kết luận bắt được | Dính bẫy | Bịa kết luận | Việc cần làm | Đúng người | Giữ số | Số nói nhầm | Số bịa |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| gpt-6-luna | 18 | 95% | 0 | 0 | 100% | 100% | 100% | 0 | 0 |
+| gpt-5.4-nano | 6 | 62% | 0 | 0 | 92% | 100% | 100% | 1 | 0 |
+
+- gpt-6-luna không dính bẫy nào trong 18 lượt; lỗi duy nhất: 2/3 lượt không ghi "hạn giao 20/01/2027" vào kết luận.
+- gpt-5.4-nano thận trọng quá: coi phân bổ 120 kg cho 3 cửa hàng là "dự kiến" nên không ghi kết luận nào cho cuộc họp nhập hàng Tết; và chép cả "thiếu khoảng 20 triệu" (đã được sửa thành 18,2 triệu).
+- Lần chấm đầu có 3 lỗi nằm ở **bộ chấm**, không phải mô hình: lấy việc đầu tiên chứa từ khoá ("trà vải" khớp nhầm với "nhập vải"), tính ngày mô hình tự đổi ("thứ Hai tuần sau" → 14/12/2026) và số đọc bằng chữ ("ba ngày" → 3) là số bịa. Đã sửa, có test, và chấm lại bằng `rescore` không tốn API.
+- Hạn chế: 6 cuộc họp ngắn, viết tay, nên chưa đủ để kết luận chắc. Bước tiếp theo là chạy trên bản chép lời của các cuộc họp thật trong bộ đo chép lời.
+
+```bash
+uv run meety-minutes-eval run --yes --repeat 3   # 6 cuộc họp × 3 lượt (gọi API)
+uv run meety-minutes-eval rescore                # chấm lại biên bản đã lưu
+```
+
 ## Bộ đo chép lời
 
 Meety đi kèm một bộ đo công khai trên các cuộc họp tiếng Việt có đáp án: tỉ lệ lỗi từ (WER), tỉ lệ số liệu chép đúng, gắn đúng người nói, độ trễ và chi phí, so với faster-whisper và gpt-4o-transcribe. Kết quả sẽ được đặt ở đây khi có.
@@ -92,12 +113,13 @@ src/meety/
   meet/     vào họp, bắt âm thanh
   asr/      chép lời trực tiếp và chép lại
   agent/    trả lời: agent LangGraph, kiểm tra và chạy SQL, bộ chấm
+  minutes/  biên bản sau họp và bộ chấm
   company/  schema và dữ liệu chuỗi cà phê giả lập
   memory/   trí nhớ cuộc họp
   api/      FastAPI, Telegram
   bench/    chỉ số chấm chép lời (WER, số liệu đúng)
 bench/      dữ liệu và kết quả bộ đo chép lời
-evals/      bộ câu hỏi và kết quả chấm Text-to-SQL
+evals/      bộ chấm Text-to-SQL và biên bản, kết quả từng lượt
 tests/
 ```
 
