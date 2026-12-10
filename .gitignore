@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# Bí mật
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials*.json
+
+# Ghi âm, dữ liệu chạy thật
+recordings/
+data/
+*.wav
+*.webm
+*.mp3
+
+# Máy và trình soạn thảo
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
