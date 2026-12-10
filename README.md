@@ -20,7 +20,7 @@ Meety đi kèm một bộ đo công khai trên các cuộc họp tiếng Việt 
 
 Python, FastAPI, Playwright, OpenAI Realtime / faster-whisper, LangGraph, PostgreSQL + pgvector, Docker Compose, GitHub Actions.
 
-## Cấu trúc thư mục dự kiến
+## Cấu trúc thư mục
 
 ```
 src/meety/
@@ -29,8 +29,21 @@ src/meety/
   agent/    trả lời, Text-to-SQL
   memory/   trí nhớ cuộc họp
   api/      FastAPI, Telegram
-bench/      bộ đo
+  bench/    chỉ số chấm (WER, số liệu đúng)
+bench/      dữ liệu và kết quả bộ đo
 tests/
+```
+
+## Chạy thử
+
+Cần [uv](https://docs.astral.sh/uv/) và Docker.
+
+```bash
+cp .env.example .env
+docker compose up -d db
+uv sync
+uv run pytest
+uv run uvicorn meety.api.app:app --reload   # http://localhost:8000/health
 ```
 
 ## Dữ liệu
