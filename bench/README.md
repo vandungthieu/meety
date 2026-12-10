@@ -32,7 +32,6 @@ uv sync --extra whisper
 uv run meety-bench transcribe --system faster-whisper
 
 # chép lời bằng API OpenAI, tính tiền theo phút: phải thêm --yes
-uv sync --extra openai
 uv run meety-bench transcribe --system openai --yes
 
 # chấm mọi kết quả đã lưu, ghi bảng ra file

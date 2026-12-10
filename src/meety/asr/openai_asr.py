@@ -1,10 +1,12 @@
 """Chép lời bằng API OpenAI (gpt-4o-transcribe, whisper-1...).
 
-Cần cài thêm: `uv sync --extra openai`. API nhận file tối đa 25 MB: lưu ghi âm dạng
-mp3 / m4a mono để một cuộc họp 20 phút vẫn dưới giới hạn.
+API nhận file tối đa 25 MB: lưu ghi âm dạng mp3 / m4a mono để một cuộc họp 20 phút
+vẫn dưới giới hạn.
 """
 
 from pathlib import Path
+
+from openai import AsyncOpenAI
 
 from meety.asr.base import Utterance
 
@@ -13,10 +15,6 @@ MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 
 class OpenAITranscriber:
     def __init__(self, model: str = "gpt-4o-transcribe", api_key: str | None = None) -> None:
-        try:
-            from openai import AsyncOpenAI
-        except ImportError as exc:
-            raise RuntimeError("Thiếu thư viện openai: chạy `uv sync --extra openai`.") from exc
         self.name = f"openai-{model}"
         self._model = model
         self._client = AsyncOpenAI(api_key=api_key)

@@ -1,0 +1,306 @@
+{
+  "model": "gpt-5.4-mini",
+  "today": "2026-12-15",
+  "records": [
+    {
+      "id": "q01",
+      "question": "Chuỗi có bao nhiêu cửa hàng?",
+      "correct": true,
+      "answer": "Chuỗi Cà Phê Mây hiện có 3 cửa hàng.",
+      "sql": "SELECT COUNT(*) AS so_cua_hang FROM stores",
+      "error": null,
+      "attempts": 1,
+      "seconds": 4.98
+    },
+    {
+      "id": "q02",
+      "question": "Cửa hàng nào khai trương sớm nhất?",
+      "correct": true,
+      "answer": "Cửa hàng khai trương sớm nhất là **Cà Phê Mây Láng Hạ** (mã **LH**), ngày **01/03/2024**.",
+      "sql": "SELECT code AS ma_cua_hang, name AS ten_cua_hang, opened_on AS ngay_khai_truong FROM stores ORDER BY opened_on ASC, id ASC LIMIT 1",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.94
+    },
+    {
+      "id": "q03",
+      "question": "Doanh thu tháng 11 của cửa hàng Láng Hạ là bao nhiêu?",
+      "correct": true,
+      "answer": "Doanh thu tháng 11 của cửa hàng Láng Hạ là 397.388.000 đồng.",
+      "sql": "WITH month_sales AS (SELECT ds.store_id, SUM(ds.revenue_vnd) AS doanh_thu_thang_11 FROM daily_sales AS ds JOIN stores AS s ON s.id = ds.store_id WHERE s.code = 'LH' AND ds.sale_date >= CAST('2026-11-01' AS DATE) AND ds.sale_date < CAST('2026-12-01' AS DATE) GROUP BY ds.store_id) SELECT doanh_thu_thang_11 FROM month_sales",
+      "error": null,
+      "attempts": 1,
+      "seconds": 3.49
+    },
+    {
+      "id": "q04",
+      "question": "Tổng doanh thu cả chuỗi tuần trước là bao nhiêu?",
+      "correct": true,
+      "answer": "Tổng doanh thu cả chuỗi tuần trước là 297.450.000 đồng.",
+      "sql": "WITH week_bounds AS (SELECT CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) - 7 AS start_date, CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) - 1 AS end_date) SELECT SUM(ds.revenue_vnd) AS tong_doanh_thu_tuan_truoc FROM daily_sales AS ds JOIN week_bounds AS wb ON ds.sale_date BETWEEN wb.start_date AND wb.end_date",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.2
+    },
+    {
+      "id": "q05",
+      "question": "Doanh thu tuần trước của từng cửa hàng, xếp từ cao xuống thấp?",
+      "correct": true,
+      "answer": "Doanh thu tuần trước xếp từ cao xuống thấp: Cà Phê Mây Hoàn Kiếm 120.112.000 đồng, Cà Phê Mây Láng Hạ 97.730.000 đồng, và Cà Phê Mây Cầu Giấy 79.608.000 đồng.",
+      "sql": "WITH params AS (SELECT CAST('2026-12-15' AS DATE) AS today, CAST('2026-12-15' AS DATE) - (CAST(EXTRACT(DOW FROM CAST('2026-12-15' AS DATE)) AS INT) + 6) % 7 - 7 AS week_start, CAST('2026-12-15' AS DATE) - (CAST(EXTRACT(DOW FROM CAST('2026-12-15' AS DATE)) AS INT) + 6) % 7 - 1 AS week_end), revenue AS (SELECT s.id, s.code, s.name, COALESCE(SUM(ds.revenue_vnd), 0) AS revenue_vnd FROM stores AS s CROSS JOIN params AS p LEFT JOIN daily_sales AS ds ON ds.store_id = s.id AND ds.sale_date BETWEEN p.week_start AND p.week_end GROUP BY s.id, s.code, s.name) SELECT code AS ma_cua_hang, name AS ten_cua_hang, revenue_vnd AS doanh_thu_tuan_truoc FROM revenue ORDER BY revenue_vnd DESC, code",
+      "error": null,
+      "attempts": 1,
+      "seconds": 3.2
+    },
+    {
+      "id": "q06",
+      "question": "Món nào bán được nhiều nhất tháng 11 tính theo số lượng?",
+      "correct": true,
+      "answer": "Món bán được nhiều nhất trong tháng 11 theo số lượng là **Cà phê sữa**, với **4.548**.",
+      "sql": "WITH nov_sales AS (SELECT p.name AS mon, SUM(ds.quantity) AS so_luong FROM daily_sales AS ds JOIN products AS p ON p.id = ds.product_id WHERE ds.sale_date >= CAST('2026-11-01' AS DATE) AND ds.sale_date < CAST('2026-12-01' AS DATE) GROUP BY p.name), ranked AS (SELECT mon, so_luong, DENSE_RANK() OVER (ORDER BY so_luong DESC) AS rnk FROM nov_sales) SELECT mon AS ten_mon, so_luong FROM ranked WHERE rnk = 1",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.86
+    },
+    {
+      "id": "q07",
+      "question": "Tháng 11 cả chuỗi bán được bao nhiêu ly bạc xỉu?",
+      "correct": true,
+      "answer": "Tháng 11, cả chuỗi bán được 4.052 ly bạc xỉu.",
+      "sql": "WITH target_month AS (SELECT CAST('2026-11-01' AS DATE) AS month_start, CAST('2026-12-01' AS DATE) AS month_end), product_match AS (SELECT id FROM products WHERE LOWER(name) = LOWER('Bạc xỉu')) SELECT COALESCE(SUM(ds.quantity), 0) AS so_ly_bac_xiu_thang_11 FROM daily_sales AS ds JOIN product_match AS pm ON ds.product_id = pm.id JOIN target_month AS tm ON ds.sale_date >= tm.month_start AND ds.sale_date < tm.month_end",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.76
+    },
+    {
+      "id": "q08",
+      "question": "Chỉ tiêu doanh thu tháng 12 của cửa hàng Hoàn Kiếm là bao nhiêu?",
+      "correct": true,
+      "answer": "Chỉ tiêu doanh thu tháng 12 của cửa hàng Hoàn Kiếm là 520.000.000 đồng.",
+      "sql": "SELECT mt.revenue_target_vnd AS chi_tieu_doanh_thu_thang_12 FROM monthly_targets AS mt JOIN stores AS s ON s.id = mt.store_id WHERE (LOWER(s.code) = 'hk' OR LOWER(s.name) = LOWER('Cà Phê Mây Hoàn Kiếm')) AND mt.month = CAST('2026-12-01' AS DATE)",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.72
+    },
+    {
+      "id": "q09",
+      "question": "Những cửa hàng nào có doanh thu tháng 11 vượt chỉ tiêu?",
+      "correct": true,
+      "answer": "Các cửa hàng có doanh thu tháng 11 vượt chỉ tiêu là: Cà Phê Mây Hoàn Kiếm (497.547.000 đồng so với chỉ tiêu 480.000.000 đồng) và Cà Phê Mây Láng Hạ (397.388.000 đồng so với chỉ tiêu 380.000.000 đồng).",
+      "sql": "WITH monthly_revenue AS (SELECT ds.store_id, SUM(ds.revenue_vnd) AS revenue_vnd FROM daily_sales AS ds WHERE ds.sale_date >= CAST('2026-11-01' AS DATE) AND ds.sale_date < CAST('2026-12-01' AS DATE) GROUP BY ds.store_id) SELECT s.code AS store_code, s.name AS store_name, mr.revenue_vnd, mt.revenue_target_vnd FROM monthly_revenue AS mr JOIN monthly_targets AS mt ON mt.store_id = mr.store_id AND mt.month = CAST('2026-11-01' AS DATE) JOIN stores AS s ON s.id = mr.store_id WHERE mr.revenue_vnd > mt.revenue_target_vnd ORDER BY s.code",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.86
+    },
+    {
+      "id": "q10",
+      "question": "Cửa hàng Láng Hạ có bao nhiêu nhân viên?",
+      "correct": true,
+      "answer": "Cửa hàng Láng Hạ có 6 nhân viên.",
+      "sql": "SELECT COUNT(*) AS so_nhan_vien FROM staff AS s JOIN stores AS st ON st.id = s.store_id WHERE st.code = 'LH'",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.0
+    },
+    {
+      "id": "q11",
+      "question": "Ai là quản lý cửa hàng Hoàn Kiếm?",
+      "correct": true,
+      "answer": "Quản lý cửa hàng Hoàn Kiếm là Trịnh Hoài Nam.",
+      "sql": "WITH hk AS (SELECT id FROM stores WHERE code = 'HK' OR LOWER(name) = LOWER('Cà Phê Mây Hoàn Kiếm')) SELECT s.full_name AS quan_ly FROM staff AS s JOIN hk ON s.store_id = hk.id WHERE LOWER(s.role) = LOWER('quản lý')",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.12
+    },
+    {
+      "id": "q12",
+      "question": "Nhân viên nào mới vào làm gần đây nhất?",
+      "correct": true,
+      "answer": "Nhân viên mới vào làm gần đây nhất là **Cao Bích Ngọc**, vị trí **pha chế**, vào làm ngày **2026-11-20** tại **Cà Phê Mây Hoàn Kiếm**.",
+      "sql": "SELECT full_name, role, hired_on, store_name FROM (SELECT s.full_name, s.role, s.hired_on, st.name AS store_name, ROW_NUMBER() OVER (ORDER BY s.hired_on DESC, s.id DESC) AS rn FROM staff AS s JOIN stores AS st ON st.id = s.store_id) AS t WHERE rn = 1",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.36
+    },
+    {
+      "id": "q13",
+      "question": "Kho cửa hàng Láng Hạ còn bao nhiêu kg cà phê hạt?",
+      "correct": true,
+      "answer": "Kho cửa hàng Láng Hạ còn 35 kg cà phê hạt.",
+      "sql": "SELECT i.quantity AS so_kg_con_lai FROM inventory AS i JOIN stores AS s ON s.id = i.store_id WHERE s.code = 'LH' AND i.item ILIKE 'cà phê hạt' AND i.unit = 'kg'",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.11
+    },
+    {
+      "id": "q14",
+      "question": "Ở cửa hàng Cầu Giấy, nguyên liệu nào trong kho còn dưới 10 đơn vị?",
+      "correct": true,
+      "answer": "Ở cửa hàng Cầu Giấy, các nguyên liệu trong kho còn dưới 10 đơn vị là: Trà đào (3 kg), Cà phê hạt (8,5 kg) và Bột cacao (9 kg).",
+      "sql": "WITH cg AS (SELECT id AS store_id FROM stores WHERE code = 'CG') SELECT i.item AS nguyen_lieu, i.quantity AS so_luong_ton, i.unit AS don_vi FROM inventory AS i JOIN cg ON cg.store_id = i.store_id WHERE i.quantity < 10 ORDER BY i.quantity ASC, i.item",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.21
+    },
+    {
+      "id": "q15",
+      "question": "Có bao nhiêu đơn nhập hàng đang chờ giao?",
+      "correct": true,
+      "answer": "Có 4 đơn nhập hàng đang chờ giao.",
+      "sql": "SELECT COUNT(*) AS so_don_dang_cho_giao FROM purchase_orders WHERE status = 'chờ giao'",
+      "error": null,
+      "attempts": 1,
+      "seconds": 1.78
+    },
+    {
+      "id": "q16",
+      "question": "Đơn nhập hàng PO-1012 giao ngày nào?",
+      "correct": true,
+      "answer": "Đơn nhập hàng PO-1012 giao ngày 11/12/2026.",
+      "sql": "SELECT code AS ma_don, delivery_on AS ngay_giao FROM purchase_orders WHERE code = 'PO-1012'",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.04
+    },
+    {
+      "id": "q17",
+      "question": "Tổng tiền các đơn nhập cà phê hạt đặt trong tháng 11, không tính đơn đã huỷ?",
+      "correct": true,
+      "answer": "Tổng tiền các đơn nhập cà phê hạt đặt trong tháng 11, không tính đơn đã huỷ là 64.900.000 đồng.",
+      "sql": "WITH target_month AS (SELECT CAST('2026-11-01' AS DATE) AS month_start, CAST('2026-11-30' AS DATE) AS month_end) SELECT COALESCE(SUM(po.quantity * po.unit_price_vnd), 0) AS tong_tien_don_nhap FROM purchase_orders AS po CROSS JOIN target_month AS tm WHERE po.item ILIKE '%cà phê hạt%' AND po.ordered_on BETWEEN tm.month_start AND tm.month_end AND po.status <> 'huỷ'",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.45
+    },
+    {
+      "id": "q18",
+      "question": "Ngày nào trong tháng 11 cả chuỗi có doanh thu cao nhất?",
+      "correct": true,
+      "answer": "Ngày 21/11/2026 là ngày có doanh thu cao nhất trong tháng 11 của cả chuỗi, với 49.603.000 đồng.",
+      "sql": "WITH nov_sales AS (SELECT ds.sale_date, SUM(ds.revenue_vnd) AS total_revenue FROM daily_sales AS ds WHERE ds.sale_date >= CAST('2026-11-01' AS DATE) AND ds.sale_date < CAST('2026-12-01' AS DATE) GROUP BY ds.sale_date) SELECT sale_date AS ngay, total_revenue AS doanh_thu FROM nov_sales WHERE total_revenue = (SELECT MAX(total_revenue) FROM nov_sales) ORDER BY sale_date LIMIT 1",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.57
+    },
+    {
+      "id": "q19",
+      "question": "Doanh thu trung bình mỗi ngày của cửa hàng Hoàn Kiếm trong tháng 11 là bao nhiêu?",
+      "correct": true,
+      "answer": "Doanh thu trung bình mỗi ngày của cửa hàng Hoàn Kiếm trong tháng 11 là 16.584.900 đồng.",
+      "sql": "WITH month_sales AS (SELECT ds.sale_date, SUM(ds.revenue_vnd) AS daily_revenue FROM daily_sales AS ds JOIN stores AS s ON s.id = ds.store_id WHERE (s.code = 'HK' OR s.name ILIKE '%Hoàn Kiếm%') AND ds.sale_date >= CAST('2026-11-01' AS DATE) AND ds.sale_date < CAST('2026-12-01' AS DATE) GROUP BY ds.sale_date) SELECT ROUND(CAST(AVG(daily_revenue) AS DECIMAL), 2) AS doanh_thu_trung_binh_moi_ngay_vnd FROM month_sales",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.85
+    },
+    {
+      "id": "q20",
+      "question": "Doanh thu nhóm trà của cả chuỗi trong tháng 11 là bao nhiêu?",
+      "correct": true,
+      "answer": "Doanh thu nhóm trà của cả chuỗi trong tháng 11 là 366.375.000 đồng.",
+      "sql": "WITH target_month AS (SELECT CAST('2026-11-01' AS DATE) AS month_start, CAST('2026-11-30' AS DATE) AS month_end), tea_products AS (SELECT id FROM products WHERE LOWER(category) = 'trà') SELECT COALESCE(SUM(ds.revenue_vnd), 0) AS doanh_thu_nhom_tra FROM daily_sales AS ds JOIN tea_products AS tp ON tp.id = ds.product_id JOIN target_month AS tm ON ds.sale_date BETWEEN tm.month_start AND tm.month_end",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.51
+    },
+    {
+      "id": "q21",
+      "question": "Tuần trước cửa hàng nào bán được nhiều cold brew nhất?",
+      "correct": true,
+      "answer": "Tuần trước, cửa hàng bán được nhiều cold brew nhất là Cà Phê Mây Hoàn Kiếm (mã HK) với 143 ly.",
+      "sql": "WITH last_week AS (SELECT ds.store_id, SUM(ds.quantity) AS cold_brew_sold FROM daily_sales AS ds JOIN products AS p ON p.id = ds.product_id WHERE ds.sale_date >= CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) - INTERVAL '7 DAYS' AND ds.sale_date < CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) AND LOWER(p.name) = LOWER('Cold brew') GROUP BY ds.store_id), ranked AS (SELECT s.code AS store_code, s.name AS store_name, lw.cold_brew_sold, RANK() OVER (ORDER BY lw.cold_brew_sold DESC) AS rnk FROM last_week AS lw JOIN stores AS s ON s.id = lw.store_id) SELECT store_code, store_name, cold_brew_sold FROM ranked WHERE rnk = 1",
+      "error": null,
+      "attempts": 1,
+      "seconds": 3.09
+    },
+    {
+      "id": "q22",
+      "question": "Doanh thu hôm qua của cả chuỗi là bao nhiêu?",
+      "correct": true,
+      "answer": "Doanh thu hôm qua của cả chuỗi là 38.947.000 đồng.",
+      "sql": "SELECT COALESCE(SUM(ds.revenue_vnd), 0) AS doanh_thu_hom_qua FROM daily_sales AS ds WHERE ds.sale_date = CAST('2026-12-14' AS DATE)",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.19
+    },
+    {
+      "id": "q23",
+      "question": "Doanh thu tháng 11 của cả chuỗi cao hơn tháng 10 bao nhiêu đồng?",
+      "correct": true,
+      "answer": "Doanh thu tháng 11 của cả chuỗi **thấp hơn** tháng 10 là **34.788.000 đồng**.",
+      "sql": "WITH monthly_revenue AS (SELECT CAST(DATE_TRUNC('MONTH', sale_date) AS DATE) AS month_start, SUM(revenue_vnd) AS revenue FROM daily_sales WHERE sale_date >= CAST('2026-10-01' AS DATE) AND sale_date < CAST('2026-12-01' AS DATE) GROUP BY 1) SELECT COALESCE(MAX(CASE WHEN month_start = CAST('2026-11-01' AS DATE) THEN revenue END), 0) - COALESCE(MAX(CASE WHEN month_start = CAST('2026-10-01' AS DATE) THEN revenue END), 0) AS chenh_lech_doanh_thu_vnd FROM monthly_revenue",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.95
+    },
+    {
+      "id": "q24",
+      "question": "Giá bán một ly latte là bao nhiêu?",
+      "correct": true,
+      "answer": "Giá bán một ly latte là 55.000 đồng.",
+      "sql": "SELECT p.price_vnd AS gia_ban_mot_ly_latte FROM products AS p WHERE LOWER(p.name) = LOWER('latte') LIMIT 1",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.53
+    },
+    {
+      "id": "q25",
+      "question": "Thực đơn có bao nhiêu món thuộc nhóm bánh?",
+      "correct": true,
+      "answer": "Thực đơn có 3 món thuộc nhóm bánh.",
+      "sql": "SELECT COUNT(*) AS so_mon_banh FROM products WHERE LOWER(category) = 'bánh'",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.14
+    },
+    {
+      "id": "q26",
+      "question": "3 món có doanh thu cao nhất tháng 11 là những món nào?",
+      "correct": true,
+      "answer": "3 món có doanh thu cao nhất tháng 11 là Bạc xỉu (182.340.000 đồng), Cà phê sữa (177.372.000 đồng) và Trà đào (159.840.000 đồng).",
+      "sql": "WITH target_month AS (SELECT CAST('2026-11-01' AS DATE) AS month_start, CAST('2026-12-01' AS DATE) AS month_end), monthly_product_revenue AS (SELECT p.name AS mon, SUM(ds.revenue_vnd) AS doanh_thu FROM daily_sales AS ds JOIN products AS p ON p.id = ds.product_id CROSS JOIN target_month AS tm WHERE ds.sale_date >= tm.month_start AND ds.sale_date < tm.month_end GROUP BY p.name) SELECT mon, doanh_thu FROM monthly_product_revenue ORDER BY doanh_thu DESC, mon ASC LIMIT 3",
+      "error": null,
+      "attempts": 1,
+      "seconds": 3.41
+    },
+    {
+      "id": "q27",
+      "question": "Tuần trước cả chuỗi bán được tổng cộng bao nhiêu ly cà phê và trà?",
+      "correct": true,
+      "answer": "Tuần trước, cả chuỗi bán được tổng cộng 5.851 ly cà phê và trà.",
+      "sql": "WITH params AS (SELECT CAST('2026-12-15' AS DATE) AS today, CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) AS this_week_monday, CAST((CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) - INTERVAL '7 DAYS') AS DATE) AS last_week_monday, CAST((CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) - INTERVAL '1 DAY') AS DATE) AS last_week_sunday) SELECT COALESCE(SUM(ds.quantity), 0) AS tong_ly_ca_phe_va_tra_tuan_truoc FROM daily_sales AS ds JOIN products AS p ON p.id = ds.product_id CROSS JOIN params WHERE ds.sale_date BETWEEN params.last_week_monday AND params.last_week_sunday AND LOWER(p.category) IN ('cà phê', 'trà')",
+      "error": null,
+      "attempts": 2,
+      "seconds": 4.74
+    },
+    {
+      "id": "q28",
+      "question": "Cửa hàng nào có nhiều nhân viên pha chế nhất?",
+      "correct": true,
+      "answer": "Cửa hàng có nhiều nhân viên pha chế nhất là **Cà Phê Mây Hoàn Kiếm** với **3 nhân viên pha chế**.",
+      "sql": "WITH baristas AS (SELECT s.code, s.name, COUNT(*) AS so_nhan_vien_pha_che FROM staff AS st JOIN stores AS s ON s.id = st.store_id WHERE LOWER(st.role) = 'pha chế' GROUP BY s.code, s.name), ranked AS (SELECT *, DENSE_RANK() OVER (ORDER BY so_nhan_vien_pha_che DESC) AS rnk FROM baristas) SELECT code AS ma_cua_hang, name AS ten_cua_hang, so_nhan_vien_pha_che FROM ranked WHERE rnk = 1",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.68
+    },
+    {
+      "id": "q29",
+      "question": "Những đơn nhập hàng nào sẽ được giao sau hôm nay?",
+      "correct": true,
+      "answer": "Có 3 đơn nhập hàng sẽ được giao sau hôm nay: PO-1013 giao ngày 2026-12-16, PO-1014 giao ngày 2026-12-17 và PO-1015 giao ngày 2026-12-18. Tất cả đều ở trạng thái chờ giao.",
+      "sql": "WITH future_orders AS (SELECT po.code, s.code AS store_code, s.name AS store_name, po.item, po.quantity, po.unit, po.unit_price_vnd, po.ordered_on, po.delivery_on, po.status FROM purchase_orders AS po JOIN stores AS s ON s.id = po.store_id WHERE po.delivery_on > CAST('2026-12-15' AS DATE)) SELECT code, store_code, store_name, item, quantity, unit, unit_price_vnd, ordered_on, delivery_on, status FROM future_orders ORDER BY delivery_on, code",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.74
+    },
+    {
+      "id": "q30",
+      "question": "Doanh thu tháng này của cửa hàng Cầu Giấy tính đến nay là bao nhiêu?",
+      "correct": true,
+      "answer": "Doanh thu tháng này của cửa hàng Cầu Giấy tính đến nay là 158.284.000 đồng.",
+      "sql": "WITH target_store AS (SELECT id FROM stores WHERE code = 'CG' OR name ILIKE '%Cầu Giấy%' LIMIT 1) SELECT COALESCE(SUM(ds.revenue_vnd), 0) AS doanh_thu_thang_nay_vnd FROM daily_sales AS ds JOIN target_store AS ts ON ds.store_id = ts.id WHERE ds.sale_date BETWEEN CAST('2026-12-01' AS DATE) AND CAST('2026-12-15' AS DATE)",
+      "error": null,
+      "attempts": 1,
+      "seconds": 2.76
+    }
+  ]
+}

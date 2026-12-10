@@ -9,6 +9,19 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: meety
+          POSTGRES_PASSWORD: meety
+          POSTGRES_DB: meety
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U meety"
+          --health-interval 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -24,5 +37,8 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
 
+      # Test có Postgres: nạp dữ liệu giả lập, chạy 30 câu SQL đáp án, kiểm user chỉ đọc
       - name: Test
         run: uv run pytest
+        env:
+          MEETY_REQUIRE_DB: "1"
