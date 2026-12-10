@@ -1,0 +1,28 @@
+{
+  "meeting_id": "_example",
+  "duration_s": 25.0,
+  "language": "vi",
+  "utterances": [
+    {
+      "speaker": "Lan",
+      "start_s": 0.0,
+      "end_s": 9.5,
+      "text": "Doanh thu tuần này của cửa hàng Láng Hạ là 152.400.000 đồng, tăng 12% so với tuần trước."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 9.5,
+      "end_s": 18.0,
+      "text": "Kho còn 35 kg cà phê hạt, em đặt thêm 50 kg, giao ngày 18/12."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 18.0,
+      "end_s": 25.0,
+      "text": "Được, Minh đặt hàng trước thứ Sáu nhé."
+    }
+  ],
+  "numbers": ["152.400.000", "12", "35", "50", "18", "12"],
+  "decisions": ["Đặt thêm 50 kg cà phê hạt, giao ngày 18/12"],
+  "action_items": ["Minh đặt 50 kg cà phê hạt trước thứ Sáu"]
+}

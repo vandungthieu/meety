@@ -42,7 +42,8 @@ def normalize(text: str) -> list[str]:
     return [canonical_number(tok) if tok[0].isdigit() else tok for tok in _TOKEN_RE.findall(text)]
 
 
-def _edit_distance(ref: list[str], hyp: list[str]) -> int:
+def edit_distance(ref: list[str], hyp: list[str]) -> int:
+    """Số lần thay, xoá, chèn từ ít nhất để biến `ref` thành `hyp`."""
     prev = list(range(len(hyp) + 1))
     for i, r in enumerate(ref, start=1):
         cur = [i] + [0] * len(hyp)
@@ -57,7 +58,7 @@ def word_error_rate(reference: str, hypothesis: str) -> float:
     ref, hyp = normalize(reference), normalize(hypothesis)
     if not ref:
         return 0.0 if not hyp else 1.0
-    return _edit_distance(ref, hyp) / len(ref)
+    return edit_distance(ref, hyp) / len(ref)
 
 
 def extract_numbers(text: str) -> list[str]:
