@@ -36,3 +36,7 @@ tests/
 ## Dữ liệu
 
 Meety chạy trên dữ liệu của một công ty giả lập. Không có dữ liệu thật, khoá API hay ghi âm của người khác trong repo này.
+
+## Giấy phép
+
+[MIT](LICENSE)
