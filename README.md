@@ -22,7 +22,7 @@ Câu SQL do mô hình sinh ra bị chặn ở ba lớp, không dựa vào lời 
 2. Chạy trong giao dịch READ ONLY, giới hạn 5 giây và 200 dòng.
 3. User Postgres `meety_reader` chỉ có quyền SELECT trên schema `company`.
 
-Ba bộ chấm, mỗi câu có câu SQL đáp án; một câu đúng khi kết quả chạy SQL của agent khớp với kết quả của đáp án:
+Các bộ chấm, mỗi câu có câu SQL đáp án; một câu đúng khi kết quả chạy SQL của agent khớp với kết quả của đáp án:
 
 - [basic](evals/text_to_sql/basic.json): 30 câu hỏi thẳng, một bước.
 - [hard](evals/text_to_sql/hard.json): 34 câu gồm câu nhiều bước (so sánh, tỉ lệ, dự báo), mốc thời gian tương đối, câu không dấu / viết tắt, 6 câu agent phải từ chối (lương, lượt khách, lợi nhuận, xoá dữ liệu...) và 2 câu không có dữ liệu. Dùng để sửa prompt.
@@ -46,7 +46,20 @@ Những gì đọc được ([kết quả từng lượt](evals/text_to_sql/resu
 - **gpt-5.4 sai 3 câu "ngày X bán được bao nhiêu tiền":** câu SQL quên `SUM` (hiểu `daily_sales` là một dòng mỗi ngày) và trả từng món. Bước trả lời tự cộng nên con số cuối vẫn đúng, nhưng dựa vào mô hình cộng là rủi ro, nên vẫn chấm sai.
 - **Câu mơ hồ thật:** "Trà đào ở Cầu Giấy còn tồn bao nhiêu?" — "Trà đào" vừa là món vừa là nguyên liệu; gpt-6.1-terra chọn từ chối. Đây là lỗi thiết kế dữ liệu, không hẳn lỗi mô hình.
 - gpt-5.4-nano từ chối rất tốt (100%) nhưng yếu ở câu không dấu (56%) và xếp hạng (63%): mô hình nhỏ thận trọng hơn chứ không giỏi hơn.
-- Lựa chọn mặc định vẫn là gpt-5.4-mini: rẻ và nhanh nhất trong nhóm trên 95%. Nếu ưu tiên độ đúng, gpt-6.1-terra đúng 99,2% nhưng chậm gấp 2,5 lần.
+
+### Mô hình mặc định: gpt-6-luna
+
+Đo trên một bộ giữ riêng **mới** ([heldout2](evals/text_to_sql/heldout2.json): 250 câu, `--seed 2028`, không trùng câu nào với bộ trước), 1 lượt:
+
+| Agent | basic | hard | heldout2 | Token / câu | Đầu vào lấy từ cache |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v3 + gpt-6-luna | — | — | 250/250 | — | — |
+| v4 + gpt-6-luna | 30/30 | 34/34 | 250/250 | ~1.900 | 84–90% |
+
+- gpt-6-luna không mắc 3 lỗi của các mô hình nhỏ hơn (đại lượng thay thế, quên `SUM`, nhầm "Trà đào"), kể cả với bản v3. Bộ sinh từ mẫu không còn đủ khó để phân biệt; bước tiếp theo là câu hỏi lấy từ các cuộc họp thật.
+- v4 chỉ đổi những chỗ an toàn: ghi chú `daily_sales` là một dòng mỗi món (phải `SUM`), ghi chú "Trà đào" trong kho là nguyên liệu, và đưa phần prompt cố định (quy tắc + schema) lên đầu để OpenAI cache (84–90% token đầu vào được tính giá rẻ hơn).
+- Ghi chú "không có doanh số từng nhân viên" làm gpt-6-luna từ chối nhầm câu "doanh thu trên mỗi nhân viên" (hard h12); sửa câu chữ ("vẫn tính được theo cửa hàng") thì đúng lại 34/34. Từ chối quá tay cũng là lỗi, không chỉ trả lời bừa. Lần đo heldout2 của v4 chạy trước sửa đổi nhỏ này.
+- Mỗi lần chạy giờ in số token (đầu vào, phần lấy từ cache, đầu ra) và lưu vào file kết quả, để theo dõi chi phí.
 
 Kết quả với gpt-5.4-mini qua từng phiên bản agent ([chi tiết](evals/text_to_sql/RESULTS.md)):
 
@@ -99,7 +112,7 @@ uv sync
 uv run meety-seed                 # nạp dữ liệu chuỗi cà phê giả lập
 uv run pytest
 uv run meety-sql-eval --set hard check     # chạy thử mọi câu SQL đáp án
-uv run meety-sql-eval --set heldout run --yes --repeat 3 --workers 12   # đo trên bộ giữ riêng (gọi API)
+uv run meety-sql-eval --set heldout2 run --yes --workers 12   # đo trên bộ giữ riêng (gọi API, ~1.900 token / câu)
 uv run uvicorn meety.api.app:app --reload   # http://localhost:8000/health
 ```
 

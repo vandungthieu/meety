@@ -3,7 +3,8 @@
 -- Dữ liệu KHÔNG có (câu hỏi cần những thứ này thì không trả lời được bằng các bảng dưới):
 -- - lượt khách, số hoá đơn, thông tin khách hàng (daily_sales chỉ có số sản phẩm bán ra);
 -- - chi phí ngoài tiền nhập nguyên liệu: lương, mặt bằng, điện nước... nên không tính được lợi nhuận;
--- - lương, chấm công, đánh giá hay doanh số của từng nhân viên;
+-- - lương, chấm công, đánh giá hay doanh số của TỪNG nhân viên (nhưng vẫn tính được các con số
+--   theo cửa hàng, ví dụ doanh thu cửa hàng chia cho số nhân viên của cửa hàng);
 -- - dữ liệu bán hàng trước 01/10/2026 và mọi thông tin ngoài công ty.
 
 CREATE TABLE stores (
@@ -30,6 +31,8 @@ CREATE TABLE products (
     price_vnd integer NOT NULL          -- giá bán một ly / một cái
 );
 
+-- Mỗi dòng là MỘT MÓN của một cửa hàng trong một ngày: doanh thu hay số ly của cửa hàng
+-- trong một ngày phải SUM qua mọi món.
 CREATE TABLE daily_sales (
     store_id smallint NOT NULL REFERENCES stores (id),
     sale_date date NOT NULL,
@@ -39,6 +42,8 @@ CREATE TABLE daily_sales (
     PRIMARY KEY (store_id, sale_date, product_id)
 );
 
+-- Tồn kho nguyên liệu. 'Trà đào' ở đây là trà đào nguyên liệu (kg), khác món 'Trà đào' trong
+-- products: hỏi "còn tồn", "trong kho" là hỏi bảng này.
 CREATE TABLE inventory (
     store_id smallint NOT NULL REFERENCES stores (id),
     item text NOT NULL,                 -- nguyên liệu, ví dụ 'Cà phê hạt', 'Sữa tươi'

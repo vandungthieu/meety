@@ -310,6 +310,12 @@ def cmd_run(args: argparse.Namespace, today: date, questions: list[Question], re
         f"Đúng {s['accuracy'] * 100:.1f}% trên {len(records)} lượt; "
         f"ổn định {s['stable'] * 100:.0f}%; lỗi API {s['api_errors']}; luôn sai: {wrong}"
     )
+    u = llm.usage
+    cached = u.cached / u.input * 100 if u.input else 0
+    print(
+        f"Token: {u.calls} lần gọi, đầu vào {u.input:,} (cache {cached:.0f}%), "
+        f"đầu ra {u.output:,}; trung bình {(u.input + u.output) // max(len(records), 1):,} / lượt"
+    )
     if not args.only:
         name = f"{model}@{args.label}" if args.label else model
         out = args.eval_dir / "results" / args.set / f"{name}.json"
@@ -318,6 +324,7 @@ def cmd_run(args: argparse.Namespace, today: date, questions: list[Question], re
             "model": model,
             "label": args.label,
             "today": today.isoformat(),
+            "usage": u.as_dict(),
             "records": records,
         }
         out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

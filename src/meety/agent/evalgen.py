@@ -463,13 +463,18 @@ def _valid(item: Item, reader_url: str) -> bool:
 
 
 def generate(
-    reader_url: str, n_rows: int = 200, n_refuse: int = 30, n_no_data: int = 20, seed: int = SEED
+    reader_url: str,
+    n_rows: int = 200,
+    n_refuse: int = 30,
+    n_no_data: int = 20,
+    seed: int = SEED,
+    exclude: set[str] | None = None,
 ) -> list[Item]:
     rng = random.Random(seed)
     weights = [w for w, _ in ANSWERABLE]
     makers = [m for _, m in ANSWERABLE]
     items: list[Item] = []
-    seen: set[str] = set()
+    seen: set[str] = set(exclude or ())
 
     def add(make: Callable[[random.Random], Item], target: int, casual_rate: float) -> None:
         count = 0
@@ -489,7 +494,8 @@ def generate(
     return items
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    import argparse
     import contextlib
     import sys
 
@@ -497,7 +503,19 @@ def main() -> int:
 
     with contextlib.suppress(AttributeError, ValueError, OSError):
         sys.stdout.reconfigure(encoding="utf-8")
-    items = generate(get_settings().reader_database_url)
+    parser = argparse.ArgumentParser(prog="meety-sql-evalgen")
+    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument(
+        "--exclude", type=Path, nargs="*", default=[], help="bộ câu hỏi cũ: không lặp câu của chúng"
+    )
+    args = parser.parse_args(argv)
+    seen = {
+        q["question"]
+        for path in args.exclude
+        for q in json.loads(path.read_text(encoding="utf-8"))["questions"]
+    }
+    items = generate(get_settings().reader_database_url, seed=args.seed, exclude=seen)
     questions = []
     for i, item in enumerate(items, start=1):
         q = {"id": f"g{i:03d}", "category": item.category, "question": item.question}
@@ -512,15 +530,15 @@ def main() -> int:
         questions.append(q)
     payload = {
         "today": TODAY.isoformat(),
-        "note": "Bộ GIỮ RIÊNG, sinh bằng `meety-sql-evalgen` (seed cố định). Chỉ dùng để đo; "
+        "note": f"Bộ GIỮ RIÊNG, sinh bằng `meety-sql-evalgen --seed {args.seed}`. Chỉ dùng để đo; "
         "không dùng khi sửa prompt, để điểm số không bị thổi phồng.",
         "questions": questions,
     }
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     by_cat: dict[str, int] = {}
     for q in questions:
         by_cat[q["category"]] = by_cat.get(q["category"], 0) + 1
-    print(f"Đã ghi {OUT}: {len(questions)} câu")
+    print(f"Đã ghi {args.out}: {len(questions)} câu")
     for cat, n in sorted(by_cat.items(), key=lambda x: -x[1]):
         print(f"  {cat}: {n}")
     return 0

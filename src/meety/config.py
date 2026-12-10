@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     asr_provider: Literal["openai", "faster-whisper"] = "openai"
     openai_api_key: SecretStr | None = None
-    llm_model: str = "gpt-5.4-mini"
+    llm_model: str = "gpt-6-luna"
     telegram_bot_token: SecretStr | None = None
 
     recordings_dir: Path = Path("recordings")

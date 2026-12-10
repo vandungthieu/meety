@@ -23,12 +23,10 @@ MAX_ANSWER_ROWS = 50
 GIVE_UP = "Mình chưa trả lời được câu này từ dữ liệu của công ty."
 NOT_JSON = "Mô hình không trả về JSON."
 
+# Phần đầu giống hệt nhau ở mọi lần gọi (quy tắc + schema) để OpenAI cache, tính giá rẻ hơn;
+# phần thay đổi theo ngày (các mốc thời gian) đặt ở cuối.
 SQL_SYSTEM = """Bạn viết câu SQL PostgreSQL để trả lời câu hỏi về chuỗi cà phê "Cà Phê Mây".
 Dữ liệu bán hàng có đến hết hôm qua.
-
-Các mốc thời gian đã tính sẵn (dùng đúng các ngày này, không tự tính lại):
-{dates}
-- "tháng N" không nói năm: tháng N gần nhất, không sau hôm nay.
 
 Quy tắc:
 - Chỉ viết một câu SELECT (được dùng WITH), chỉ dùng các bảng dưới đây, không ghi tên schema.
@@ -46,7 +44,11 @@ Chỉ viết SQL khi các bảng có đúng thứ câu hỏi cần. Nếu phải
 khác để thay thế, hoặc câu hỏi đòi sửa dữ liệu, thì trả {{"sql": null, "reason": "<lý do>"}}.
 
 Các bảng:
-{schema}"""
+{schema}
+
+Các mốc thời gian đã tính sẵn (dùng đúng các ngày này, không tự tính lại):
+{dates}
+- "tháng N" không nói năm: tháng N gần nhất, không sau hôm nay."""
 
 
 def date_ranges(today: date) -> str:
