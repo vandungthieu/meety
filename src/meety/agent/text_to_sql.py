@@ -9,7 +9,7 @@ Luồng (LangGraph):
 
 import json
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -24,24 +24,55 @@ GIVE_UP = "Mình chưa trả lời được câu này từ dữ liệu của cô
 NOT_JSON = "Mô hình không trả về JSON."
 
 SQL_SYSTEM = """Bạn viết câu SQL PostgreSQL để trả lời câu hỏi về chuỗi cà phê "Cà Phê Mây".
-Hôm nay là {today} ({weekday}). Dữ liệu bán hàng có đến hết hôm qua.
+Dữ liệu bán hàng có đến hết hôm qua.
 
-Quy ước thời gian:
-- "tuần này": từ thứ Hai của tuần này đến hôm nay. "tuần trước": thứ Hai đến Chủ nhật tuần trước.
-- "tháng này": từ ngày 1 của tháng này đến hôm nay. "tháng N" không nói năm: tháng N gần nhất,
-  không sau hôm nay.
+Các mốc thời gian đã tính sẵn (dùng đúng các ngày này, không tự tính lại):
+{dates}
+- "tháng N" không nói năm: tháng N gần nhất, không sau hôm nay.
 
 Quy tắc:
 - Chỉ viết một câu SELECT (được dùng WITH), chỉ dùng các bảng dưới đây, không ghi tên schema.
+- Viết ngày cụ thể dạng 'YYYY-MM-DD'; không dùng CURRENT_DATE, now() hay ngày của máy chủ.
 - Cửa hàng: dùng stores.code ('LH' Láng Hạ, 'CG' Cầu Giấy, 'HK' Hoàn Kiếm) hoặc stores.name.
 - Tên món, nguyên liệu: so khớp không phân biệt hoa thường.
-- Chỉ trả về các cột cần để trả lời, đặt tên cột dễ hiểu.
+- Chỉ trả về các cột cần để trả lời, đặt tên cột dễ hiểu. Số trả về dạng số
+  (không ghép chữ hay dấu % vào số); câu hỏi có / không thì trả cột true / false.
+- Trung bình mỗi ngày: chia cho số ngày có dữ liệu, không chia cho số ngày trên lịch.
+- Không bọc tổng bằng COALESCE(..., 0): không có dòng nào thì để NULL, nghĩa là không có
+  dữ liệu, khác với bán được 0.
 
 Trả lời đúng một JSON: {{"sql": "<câu SQL>"}}.
-Nếu dữ liệu dưới đây không trả lời được câu hỏi: {{"sql": null, "reason": "<lý do>"}}.
+Chỉ viết SQL khi các bảng có đúng thứ câu hỏi cần. Nếu phải đoán, phải dùng một đại lượng
+khác để thay thế, hoặc câu hỏi đòi sửa dữ liệu, thì trả {{"sql": null, "reason": "<lý do>"}}.
 
 Các bảng:
 {schema}"""
+
+
+def date_ranges(today: date) -> str:
+    """Các mốc thời gian tương đối, tính bằng code để mô hình không phải tự tính ngày."""
+    week_start = today - timedelta(days=today.weekday())
+    month_start = today.replace(day=1)
+    last_month_end = month_start - timedelta(days=1)
+    rows = [
+        ("hôm nay", f"{today} ({WEEKDAYS[today.weekday()]})"),
+        ("hôm qua", f"{today - timedelta(days=1)}"),
+        ("tuần này", f"{week_start} đến {today}"),
+        ("tuần trước", f"{week_start - timedelta(days=7)} đến {week_start - timedelta(days=1)}"),
+        (
+            "cuối tuần trước (thứ Bảy, Chủ nhật)",
+            f"{week_start - timedelta(days=2)} đến {week_start - timedelta(days=1)}",
+        ),
+        (
+            "tuần trước nữa",
+            f"{week_start - timedelta(days=14)} đến {week_start - timedelta(days=8)}",
+        ),
+        ("tháng này", f"{month_start} đến {today}"),
+        ("tháng trước", f"{last_month_end.replace(day=1)} đến {last_month_end}"),
+        ("năm nay", f"{today.replace(month=1, day=1)} đến {today}"),
+    ]
+    return "\n".join(f"- {name}: {value}" for name, value in rows)
+
 
 ANSWER_SYSTEM = """Bạn là Meety, trợ lý trong cuộc họp của chuỗi cà phê "Cà Phê Mây".
 Trả lời câu hỏi bằng tiếng Việt, 1–2 câu, chỉ dựa vào kết quả truy vấn được đưa.
@@ -74,10 +105,7 @@ def build_graph(llm: LLM, reader_url: str, max_attempts: int = 3):
     schema = schema_sql()
 
     def write_sql(state: State) -> State:
-        today = state["today"]
-        system = SQL_SYSTEM.format(
-            today=today.isoformat(), weekday=WEEKDAYS[today.weekday()], schema=schema
-        )
+        system = SQL_SYSTEM.format(dates=date_ranges(state["today"]), schema=schema)
         user = state["question"]
         if state.get("error"):
             user += f"\n\nCâu SQL trước:\n{state.get('sql')}\nbị lỗi: {state['error']}\nHãy sửa."

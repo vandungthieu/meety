@@ -1,0 +1,1576 @@
+{
+ "today": "2026-12-15",
+ "note": "Bộ GIỮ RIÊNG, sinh bằng `meety-sql-evalgen` (seed cố định). Chỉ dùng để đo; không dùng khi sửa prompt, để điểm số không bị thổi phồng.",
+ "questions": [
+  {
+   "id": "g001",
+   "category": "doanh thu",
+   "question": "Tổng doanh thu cả chuỗi nửa đầu tháng 11?",
+   "gold_sql": "SELECT sum(revenue_vnd) FROM daily_sales WHERE sale_date BETWEEN '2026-11-01' AND '2026-11-15'"
+  },
+  {
+   "id": "g002",
+   "category": "kho, nhập hàng",
+   "question": "Đơn PO-1006 nhập nguyên liệu gì?",
+   "gold_sql": "SELECT item FROM purchase_orders WHERE code = 'PO-1006'"
+  },
+  {
+   "id": "g003",
+   "category": "cách viết",
+   "question": "DT th 11 của chi nhánh Cầu Giấy tăng hay giảm bn phần trăm so với th 10? Làm tròn 1 chữ số thập phân",
+   "gold_sql": "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 100.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 1) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG'",
+   "accept": [
+    "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 1.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 3) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG'",
+    "SELECT sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'), sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG'"
+   ]
+  },
+  {
+   "id": "g004",
+   "category": "món",
+   "question": "Doanh thu nhóm trà từ đầu tháng đến nay là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'trà' AND d.sale_date BETWEEN '2026-12-01' AND '2026-12-15'"
+  },
+  {
+   "id": "g005",
+   "category": "nhân sự",
+   "question": "Cầu Giấy có mấy nhân viên thu ngân?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'CG' AND st.role = 'thu ngân'"
+  },
+  {
+   "id": "g006",
+   "category": "doanh thu",
+   "question": "Ngày 10/11 chi nhánh Cầu Giấy bán được bao nhiêu tiền?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date = '2026-11-10'"
+  },
+  {
+   "id": "g007",
+   "category": "nhân sự",
+   "question": "chi nhánh Láng Hạ có mấy nhân viên thu ngân?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'LH' AND st.role = 'thu ngân'"
+  },
+  {
+   "id": "g008",
+   "category": "doanh thu",
+   "question": "Tổng doanh thu cả chuỗi tháng 10?",
+   "gold_sql": "SELECT sum(revenue_vnd) FROM daily_sales WHERE sale_date BETWEEN '2026-10-01' AND '2026-10-31'"
+  },
+  {
+   "id": "g009",
+   "category": "cách viết",
+   "question": "ca chuoi tuan nay ban duoc bao nhieu ly ca phe sua",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Cà phê sữa' AND d.sale_date BETWEEN '2026-12-14' AND '2026-12-15'"
+  },
+  {
+   "id": "g010",
+   "category": "doanh thu",
+   "question": "Cho mình xin doanh thu cửa hàng Cầu Giấy từ 20/10 đến 31/10.",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31'"
+  },
+  {
+   "id": "g011",
+   "category": "cách viết",
+   "question": "DT th 11 của cả chuỗi tăng hay giảm bn phần trăm so với th 10? Làm tròn 1 chữ số thập phân",
+   "gold_sql": "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 100.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 1) FROM daily_sales d ",
+   "accept": [
+    "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 1.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 3) FROM daily_sales d ",
+    "SELECT sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'), sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31') FROM daily_sales d "
+   ]
+  },
+  {
+   "id": "g012",
+   "category": "chỉ tiêu",
+   "question": "Tháng 12 chi nhánh Hoàn Kiếm được giao chỉ tiêu bao nhiêu?",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'HK' AND t.month = '2026-12-01'"
+  },
+  {
+   "id": "g013",
+   "category": "xếp hạng",
+   "question": "5 món có doanh thu cao nhất cả chuỗi từ 20/10 đến 31/10?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE d.sale_date BETWEEN '2026-10-20' AND '2026-10-31' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 5",
+   "ordered": true
+  },
+  {
+   "id": "g014",
+   "category": "xếp hạng",
+   "question": "5 món có doanh thu cao nhất cả chuỗi tuần trước nữa?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE d.sale_date BETWEEN '2026-11-30' AND '2026-12-06' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 5",
+   "ordered": true
+  },
+  {
+   "id": "g015",
+   "category": "món",
+   "question": "Cả chuỗi từ 20/10 đến 31/10 bán được bao nhiêu cái croissant?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Croissant' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31'"
+  },
+  {
+   "id": "g016",
+   "category": "kho, nhập hàng",
+   "question": "Kho Hoàn Kiếm còn bao nhiêu kg cà phê hạt?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'HK' AND i.item = 'Cà phê hạt'"
+  },
+  {
+   "id": "g017",
+   "category": "cách viết",
+   "question": "tu dau thang den nay cua hang nao ban duoc it tien nhat",
+   "gold_sql": "SELECT s.name FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-12-01' AND '2026-12-15' GROUP BY s.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g018",
+   "category": "so sánh",
+   "question": "Doanh thu tháng 11 của cả chuỗi tăng hay giảm bao nhiêu phần trăm so với tháng 10? Làm tròn 1 chữ số thập phân.",
+   "gold_sql": "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 100.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 1) FROM daily_sales d ",
+   "accept": [
+    "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 1.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 3) FROM daily_sales d ",
+    "SELECT sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'), sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31') FROM daily_sales d "
+   ]
+  },
+  {
+   "id": "g019",
+   "category": "xếp hạng",
+   "question": "từ 20/10 đến 31/10 cửa hàng nào bán được ít tiền nhất?",
+   "gold_sql": "SELECT s.name FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-10-20' AND '2026-10-31' GROUP BY s.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g020",
+   "category": "chỉ tiêu",
+   "question": "Tháng 10 Cầu Giấy được giao chỉ tiêu bao nhiêu?",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'CG' AND t.month = '2026-10-01'"
+  },
+  {
+   "id": "g021",
+   "category": "món",
+   "question": "Số cái Bánh mì que bán ra ở Cầu Giấy tháng 10?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN products p ON p.id = d.product_id WHERE s.code = 'CG' AND p.name = 'Bánh mì que' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'"
+  },
+  {
+   "id": "g022",
+   "category": "cách viết",
+   "question": "tu dau thang den nay cua hang lang ha ban duoc bao nhieu ly cold brew",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN products p ON p.id = d.product_id WHERE s.code = 'LH' AND p.name = 'Cold brew' AND d.sale_date BETWEEN '2026-12-01' AND '2026-12-15'"
+  },
+  {
+   "id": "g023",
+   "category": "kho, nhập hàng",
+   "question": "Kho LH còn bao nhiêu kg bột cacao?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'LH' AND i.item = 'Bột cacao'"
+  },
+  {
+   "id": "g024",
+   "category": "nhân sự",
+   "question": "HK có bao nhiêu nhân viên?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'HK'"
+  },
+  {
+   "id": "g025",
+   "category": "so sánh",
+   "question": "Trung bình mỗi ngày tháng 10 chi nhánh Cầu Giấy bán được bao nhiêu tiền?",
+   "gold_sql": "SELECT avg(t) FROM (SELECT d.sale_date, sum(d.revenue_vnd) AS t FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date) x"
+  },
+  {
+   "id": "g026",
+   "category": "so sánh",
+   "question": "tháng 11, doanh thu chi nhánh Láng Hạ hơn Hoàn Kiếm bao nhiêu tiền (lấy chi nhánh Láng Hạ trừ Hoàn Kiếm)?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FILTER (WHERE s.code = 'LH') - sum(d.revenue_vnd) FILTER (WHERE s.code = 'HK') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g027",
+   "category": "cách viết",
+   "question": "sua tuoi o cau giay con ton bao nhieu",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'CG' AND i.item = 'Sữa tươi'"
+  },
+  {
+   "id": "g028",
+   "category": "chỉ tiêu",
+   "question": "chi nhánh Láng Hạ có đạt chỉ tiêu doanh thu tháng 10 không?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) >= t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-10-01' WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY t.revenue_target_vnd",
+   "accept": [
+    "SELECT sum(d.revenue_vnd), t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-10-01' WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY t.revenue_target_vnd"
+   ]
+  },
+  {
+   "id": "g029",
+   "category": "doanh thu",
+   "question": "Ngày 03/12 Hoàn Kiếm bán được bao nhiêu tiền?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date = '2026-12-03'"
+  },
+  {
+   "id": "g030",
+   "category": "so sánh",
+   "question": "Trong tháng 11, cửa hàng Hoàn Kiếm có bao nhiêu ngày doanh thu trên 16 triệu?",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 16000000) x"
+  },
+  {
+   "id": "g031",
+   "category": "xếp hạng",
+   "question": "3 món có doanh thu cao nhất cả chuỗi nửa đầu tháng 11?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-15' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 3",
+   "ordered": true
+  },
+  {
+   "id": "g032",
+   "category": "so sánh",
+   "question": "Trung bình mỗi ngày tháng 10 cửa hàng Cầu Giấy bán được bao nhiêu tiền?",
+   "gold_sql": "SELECT avg(t) FROM (SELECT d.sale_date, sum(d.revenue_vnd) AS t FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date) x"
+  },
+  {
+   "id": "g033",
+   "category": "xếp hạng",
+   "question": "5 món có doanh thu cao nhất cả chuỗi tuần trước?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE d.sale_date BETWEEN '2026-12-07' AND '2026-12-13' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 5",
+   "ordered": true
+  },
+  {
+   "id": "g034",
+   "category": "so sánh",
+   "question": "Doanh thu bình quân một ngày của cửa hàng Cầu Giấy trong tháng 10?",
+   "gold_sql": "SELECT avg(t) FROM (SELECT d.sale_date, sum(d.revenue_vnd) AS t FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date) x"
+  },
+  {
+   "id": "g035",
+   "category": "cách viết",
+   "question": "doanh thu binh quan mot ngay cua chi nhanh lang ha trong thang 10",
+   "gold_sql": "SELECT avg(t) FROM (SELECT d.sale_date, sum(d.revenue_vnd) AS t FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date) x"
+  },
+  {
+   "id": "g036",
+   "category": "nhân sự",
+   "question": "chi nhánh Cầu Giấy có mấy nhân viên thu ngân?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'CG' AND st.role = 'thu ngân'"
+  },
+  {
+   "id": "g037",
+   "category": "cách viết",
+   "question": "DT nhóm cà phê tuần trước là bn",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'cà phê' AND d.sale_date BETWEEN '2026-12-07' AND '2026-12-13'"
+  },
+  {
+   "id": "g038",
+   "category": "chỉ tiêu",
+   "question": "cửa hàng Hoàn Kiếm có đạt chỉ tiêu doanh thu tháng 10 không?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) >= t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-10-01' WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY t.revenue_target_vnd",
+   "accept": [
+    "SELECT sum(d.revenue_vnd), t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-10-01' WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY t.revenue_target_vnd"
+   ]
+  },
+  {
+   "id": "g039",
+   "category": "xếp hạng",
+   "question": "5 món có doanh thu cao nhất cả chuỗi nửa đầu tháng 11?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-15' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 5",
+   "ordered": true
+  },
+  {
+   "id": "g040",
+   "category": "cách viết",
+   "question": "kho cg con bao nhieu hop sua dac",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'CG' AND i.item = 'Sữa đặc'"
+  },
+  {
+   "id": "g041",
+   "category": "xếp hạng",
+   "question": "Xếp các cửa hàng theo doanh thu từ 20/10 đến 31/10, từ cao xuống thấp.",
+   "gold_sql": "SELECT s.name, sum(d.revenue_vnd) AS dt FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-10-20' AND '2026-10-31' GROUP BY s.name ORDER BY dt DESC",
+   "ordered": true
+  },
+  {
+   "id": "g042",
+   "category": "kho, nhập hàng",
+   "question": "Trà đào ở Cầu Giấy còn tồn bao nhiêu?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'CG' AND i.item = 'Trà đào'"
+  },
+  {
+   "id": "g043",
+   "category": "cách viết",
+   "question": "Món bán chạy nhất ở chi nhánh Cầu Giấy th 10 theo DT là món gì",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 1"
+  },
+  {
+   "id": "g044",
+   "category": "món",
+   "question": "Số ly Cà phê sữa bán ra ở cửa hàng Cầu Giấy từ 20/10 đến 31/10?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN products p ON p.id = d.product_id WHERE s.code = 'CG' AND p.name = 'Cà phê sữa' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31'"
+  },
+  {
+   "id": "g045",
+   "category": "kho, nhập hàng",
+   "question": "Ở CG, nguyên liệu nào trong kho còn dưới 10 đơn vị?",
+   "gold_sql": "SELECT i.item FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'CG' AND i.quantity < 10"
+  },
+  {
+   "id": "g046",
+   "category": "xếp hạng",
+   "question": "Món bán chậm nhất ở CG tháng 10 theo doanh thu là món nào?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g047",
+   "category": "món",
+   "question": "Cả chuỗi từ 01/11 đến 15/11 bán được bao nhiêu ly bạc xỉu?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Bạc xỉu' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-15'"
+  },
+  {
+   "id": "g048",
+   "category": "cách viết",
+   "question": "thang truoc toan chuoi thu duoc bao nhieu",
+   "gold_sql": "SELECT sum(revenue_vnd) FROM daily_sales WHERE sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g049",
+   "category": "chỉ tiêu",
+   "question": "Doanh thu tháng 10 của Hoàn Kiếm cao hơn chỉ tiêu bao nhiêu (doanh thu trừ chỉ tiêu, âm là chưa đạt)?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) - t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-10-01' WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY t.revenue_target_vnd"
+  },
+  {
+   "id": "g050",
+   "category": "chỉ tiêu",
+   "question": "Chỉ tiêu doanh thu tháng 11 của cửa hàng Cầu Giấy là bao nhiêu?",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'CG' AND t.month = '2026-11-01'"
+  },
+  {
+   "id": "g051",
+   "category": "món",
+   "question": "Cà phê đen bán giá bao nhiêu?",
+   "gold_sql": "SELECT price_vnd FROM products WHERE name = 'Cà phê đen'"
+  },
+  {
+   "id": "g052",
+   "category": "xếp hạng",
+   "question": "Món bán chậm nhất ở HK tháng 10 theo doanh thu là món nào?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g053",
+   "category": "xếp hạng",
+   "question": "3 món có doanh thu cao nhất cả chuỗi tháng 10?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 3",
+   "ordered": true
+  },
+  {
+   "id": "g054",
+   "category": "kho, nhập hàng",
+   "question": "Tổng tiền các đơn nhập hàng CG đặt trong tháng 11, không tính đơn đã huỷ?",
+   "gold_sql": "SELECT sum(po.quantity * po.unit_price_vnd) FROM purchase_orders po JOIN stores s ON s.id = po.store_id WHERE s.code = 'CG' AND po.ordered_on BETWEEN '2026-11-01' AND '2026-11-30' AND po.status <> 'huỷ'"
+  },
+  {
+   "id": "g055",
+   "category": "kho, nhập hàng",
+   "question": "Đơn PO-1011 trị giá bao nhiêu tiền?",
+   "gold_sql": "SELECT quantity * unit_price_vnd FROM purchase_orders WHERE code = 'PO-1011'"
+  },
+  {
+   "id": "g056",
+   "category": "so sánh",
+   "question": "Trung bình mỗi ngày tháng 11 Láng Hạ bán được bao nhiêu tiền?",
+   "gold_sql": "SELECT avg(t) FROM (SELECT d.sale_date, sum(d.revenue_vnd) AS t FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY d.sale_date) x"
+  },
+  {
+   "id": "g057",
+   "category": "cách viết",
+   "question": "CG từ 01/11 đến 15/11 bán dc bn tiền",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-15'"
+  },
+  {
+   "id": "g058",
+   "category": "so sánh",
+   "question": "Trung bình mỗi ngày tháng 10 Cầu Giấy bán được bao nhiêu tiền?",
+   "gold_sql": "SELECT avg(t) FROM (SELECT d.sale_date, sum(d.revenue_vnd) AS t FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date) x"
+  },
+  {
+   "id": "g059",
+   "category": "nhân sự",
+   "question": "cửa hàng Láng Hạ có mấy nhân viên phục vụ?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'LH' AND st.role = 'phục vụ'"
+  },
+  {
+   "id": "g060",
+   "category": "so sánh",
+   "question": "Trong tháng 10, chi nhánh Láng Hạ có bao nhiêu ngày doanh thu trên 12 triệu?",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 12000000) x"
+  },
+  {
+   "id": "g061",
+   "category": "so sánh",
+   "question": "Trung bình mỗi ngày tháng 10 chi nhánh Láng Hạ bán được bao nhiêu tiền?",
+   "gold_sql": "SELECT avg(t) FROM (SELECT d.sale_date, sum(d.revenue_vnd) AS t FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date) x"
+  },
+  {
+   "id": "g062",
+   "category": "món",
+   "question": "Trà đào bán giá bao nhiêu?",
+   "gold_sql": "SELECT price_vnd FROM products WHERE name = 'Trà đào'"
+  },
+  {
+   "id": "g063",
+   "category": "xếp hạng",
+   "question": "từ đầu tháng đến nay cửa hàng nào bán được ít tiền nhất?",
+   "gold_sql": "SELECT s.name FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-12-01' AND '2026-12-15' GROUP BY s.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g064",
+   "category": "doanh thu",
+   "question": "Doanh thu của HK ngày 13/11/2026?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date = '2026-11-13'"
+  },
+  {
+   "id": "g065",
+   "category": "doanh thu",
+   "question": "Cho mình xin doanh thu HK tuần trước.",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-12-07' AND '2026-12-13'"
+  },
+  {
+   "id": "g066",
+   "category": "món",
+   "question": "Doanh thu nhóm cà phê tuần trước là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'cà phê' AND d.sale_date BETWEEN '2026-12-07' AND '2026-12-13'"
+  },
+  {
+   "id": "g067",
+   "category": "món",
+   "question": "Doanh thu nhóm cà phê tuần này là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'cà phê' AND d.sale_date BETWEEN '2026-12-14' AND '2026-12-15'"
+  },
+  {
+   "id": "g068",
+   "category": "cách viết",
+   "question": "doanh thu thang 11 cua chi nhanh lang ha tang hay giam bao nhieu phan tram so voi thang 10? lam tron 1 chu so thap phan",
+   "gold_sql": "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 100.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 1) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH'",
+   "accept": [
+    "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 1.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 3) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH'",
+    "SELECT sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'), sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH'"
+   ]
+  },
+  {
+   "id": "g069",
+   "category": "so sánh",
+   "question": "Trong tháng 11, Hoàn Kiếm có bao nhiêu ngày doanh thu trên 17 triệu?",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 17000000) x"
+  },
+  {
+   "id": "g070",
+   "category": "món",
+   "question": "từ 20/10 đến 31/10, nhóm bánh mang về bao nhiêu tiền?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'bánh' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31'"
+  },
+  {
+   "id": "g071",
+   "category": "nhân sự",
+   "question": "chi nhánh Cầu Giấy có mấy nhân viên phục vụ?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'CG' AND st.role = 'phục vụ'"
+  },
+  {
+   "id": "g072",
+   "category": "so sánh",
+   "question": "Trong tháng 10, HK có bao nhiêu ngày doanh thu trên 16 triệu?",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 16000000) x"
+  },
+  {
+   "id": "g073",
+   "category": "kho, nhập hàng",
+   "question": "Cà phê hạt ở HK còn tồn bao nhiêu?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'HK' AND i.item = 'Cà phê hạt'"
+  },
+  {
+   "id": "g074",
+   "category": "so sánh",
+   "question": "Doanh thu tháng 11 của HK tăng hay giảm bao nhiêu phần trăm so với tháng 10? Làm tròn 1 chữ số thập phân.",
+   "gold_sql": "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 100.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 1) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK'",
+   "accept": [
+    "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 1.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 3) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK'",
+    "SELECT sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'), sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK'"
+   ]
+  },
+  {
+   "id": "g075",
+   "category": "cách viết",
+   "question": "trong thang 10, cua hang cau giay co bao nhieu ngay doanh thu tren 10 trieu",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 10000000) x"
+  },
+  {
+   "id": "g076",
+   "category": "món",
+   "question": "từ 20/10 đến 31/10 Cầu Giấy bán được bao nhiêu cái tiramisu?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN products p ON p.id = d.product_id WHERE s.code = 'CG' AND p.name = 'Tiramisu' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31'"
+  },
+  {
+   "id": "g077",
+   "category": "so sánh",
+   "question": "Trong tháng 10, chi nhánh Hoàn Kiếm có bao nhiêu ngày doanh thu trên 16 triệu?",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 16000000) x"
+  },
+  {
+   "id": "g078",
+   "category": "kho, nhập hàng",
+   "question": "Ở cửa hàng Hoàn Kiếm, nguyên liệu nào trong kho còn dưới 10 đơn vị?",
+   "gold_sql": "SELECT i.item FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'HK' AND i.quantity < 10"
+  },
+  {
+   "id": "g079",
+   "category": "nhân sự",
+   "question": "Cầu Giấy có mấy nhân viên phục vụ?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'CG' AND st.role = 'phục vụ'"
+  },
+  {
+   "id": "g080",
+   "category": "món",
+   "question": "Cả chuỗi từ 01/11 đến 15/11 bán được bao nhiêu ly cappuccino?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Cappuccino' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-15'"
+  },
+  {
+   "id": "g081",
+   "category": "món",
+   "question": "Doanh thu nhóm bánh hôm qua là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'bánh' AND d.sale_date BETWEEN '2026-12-14' AND '2026-12-14'"
+  },
+  {
+   "id": "g082",
+   "category": "so sánh",
+   "question": "Doanh thu tháng 11 của Cầu Giấy tăng hay giảm bao nhiêu phần trăm so với tháng 10? Làm tròn 1 chữ số thập phân.",
+   "gold_sql": "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 100.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 1) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG'",
+   "accept": [
+    "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 1.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 3) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG'",
+    "SELECT sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'), sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG'"
+   ]
+  },
+  {
+   "id": "g083",
+   "category": "xếp hạng",
+   "question": "Món bán chậm nhất ở chi nhánh Láng Hạ từ đầu tháng đến nay theo số lượng là món nào?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-12-01' AND '2026-12-15' GROUP BY p.name ORDER BY sum(d.quantity) ASC LIMIT 1"
+  },
+  {
+   "id": "g084",
+   "category": "doanh thu",
+   "question": "Ngày 31/10 Cầu Giấy bán được bao nhiêu tiền?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date = '2026-10-31'"
+  },
+  {
+   "id": "g085",
+   "category": "chỉ tiêu",
+   "question": "Tháng 11 LH được giao chỉ tiêu bao nhiêu?",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'LH' AND t.month = '2026-11-01'"
+  },
+  {
+   "id": "g086",
+   "category": "chỉ tiêu",
+   "question": "Doanh thu tháng 11 của cửa hàng Cầu Giấy cao hơn chỉ tiêu bao nhiêu (doanh thu trừ chỉ tiêu, âm là chưa đạt)?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) - t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-11-01' WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY t.revenue_target_vnd"
+  },
+  {
+   "id": "g087",
+   "category": "món",
+   "question": "Cả chuỗi hôm qua bán được bao nhiêu ly trà ô long sữa?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Trà ô long sữa' AND d.sale_date BETWEEN '2026-12-14' AND '2026-12-14'"
+  },
+  {
+   "id": "g088",
+   "category": "chỉ tiêu",
+   "question": "Chỉ tiêu doanh thu tháng 10 của cửa hàng Hoàn Kiếm là bao nhiêu?",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'HK' AND t.month = '2026-10-01'"
+  },
+  {
+   "id": "g089",
+   "category": "món",
+   "question": "Cả chuỗi tuần trước bán được bao nhiêu cái croissant?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Croissant' AND d.sale_date BETWEEN '2026-12-07' AND '2026-12-13'"
+  },
+  {
+   "id": "g090",
+   "category": "xếp hạng",
+   "question": "Món bán chạy nhất ở cửa hàng Cầu Giấy từ đầu tháng đến nay theo doanh thu là món gì?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-12-01' AND '2026-12-15' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 1"
+  },
+  {
+   "id": "g091",
+   "category": "cách viết",
+   "question": "DT th 11 của chi nhánh Láng Hạ cao hơn chỉ tiêu bn (DT trừ chỉ tiêu, âm là chưa đạt)",
+   "gold_sql": "SELECT sum(d.revenue_vnd) - t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-11-01' WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY t.revenue_target_vnd"
+  },
+  {
+   "id": "g092",
+   "category": "món",
+   "question": "Doanh thu nhóm bánh tuần trước nữa là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'bánh' AND d.sale_date BETWEEN '2026-11-30' AND '2026-12-06'"
+  },
+  {
+   "id": "g093",
+   "category": "cách viết",
+   "question": "DT nhóm trà th 11 là bn",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'trà' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g094",
+   "category": "xếp hạng",
+   "question": "Món bán chạy nhất ở CG tháng này theo doanh thu là món gì?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-12-01' AND '2026-12-15' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 1"
+  },
+  {
+   "id": "g095",
+   "category": "nhân sự",
+   "question": "Quản lý của cửa hàng Láng Hạ là ai?",
+   "gold_sql": "SELECT st.full_name FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'LH' AND st.role = 'quản lý'"
+  },
+  {
+   "id": "g096",
+   "category": "cách viết",
+   "question": "Quản lý của Láng Hạ là ai",
+   "gold_sql": "SELECT st.full_name FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'LH' AND st.role = 'quản lý'"
+  },
+  {
+   "id": "g097",
+   "category": "so sánh",
+   "question": "Trung bình mỗi ngày tháng 10 Láng Hạ bán được bao nhiêu tiền?",
+   "gold_sql": "SELECT avg(t) FROM (SELECT d.sale_date, sum(d.revenue_vnd) AS t FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date) x"
+  },
+  {
+   "id": "g098",
+   "category": "doanh thu",
+   "question": "Cho mình xin doanh thu chi nhánh Cầu Giấy tháng 10.",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'"
+  },
+  {
+   "id": "g099",
+   "category": "kho, nhập hàng",
+   "question": "Kho CG còn bao nhiêu hộp sữa đặc?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'CG' AND i.item = 'Sữa đặc'"
+  },
+  {
+   "id": "g100",
+   "category": "cách viết",
+   "question": "DT của Cầu Giấy ngày 06/11/2026",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date = '2026-11-06'"
+  },
+  {
+   "id": "g101",
+   "category": "cách viết",
+   "question": "Ngày 07/12 chi nhánh Cầu Giấy bán dc bn tiền",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date = '2026-12-07'"
+  },
+  {
+   "id": "g102",
+   "category": "món",
+   "question": "Cả chuỗi từ đầu tháng đến nay bán được bao nhiêu ly trà ô long sữa?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Trà ô long sữa' AND d.sale_date BETWEEN '2026-12-01' AND '2026-12-15'"
+  },
+  {
+   "id": "g103",
+   "category": "xếp hạng",
+   "question": "Cửa hàng nào có doanh thu cao nhất từ 20/10 đến 31/10?",
+   "gold_sql": "SELECT s.name FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-10-20' AND '2026-10-31' GROUP BY s.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 1"
+  },
+  {
+   "id": "g104",
+   "category": "doanh thu",
+   "question": "Cho mình xin doanh thu Hoàn Kiếm tuần trước nữa.",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-11-30' AND '2026-12-06'"
+  },
+  {
+   "id": "g105",
+   "category": "cách viết",
+   "question": "doanh thu nhom tra thang 11 la bao nhieu",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'trà' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g106",
+   "category": "cách viết",
+   "question": "nửa đầu th 11, DT Láng Hạ hơn CH Cầu Giấy bn tiền (lấy Láng Hạ trừ CH Cầu Giấy)",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FILTER (WHERE s.code = 'LH') - sum(d.revenue_vnd) FILTER (WHERE s.code = 'CG') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-15'"
+  },
+  {
+   "id": "g107",
+   "category": "so sánh",
+   "question": "Trong tháng 10, LH có bao nhiêu ngày doanh thu trên 13 triệu?",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 13000000) x"
+  },
+  {
+   "id": "g108",
+   "category": "món",
+   "question": "từ 20/10 đến 31/10, nhóm cà phê mang về bao nhiêu tiền?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'cà phê' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31'"
+  },
+  {
+   "id": "g109",
+   "category": "xếp hạng",
+   "question": "Món bán chậm nhất ở chi nhánh Cầu Giấy tuần này theo doanh thu là món nào?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-12-14' AND '2026-12-15' GROUP BY p.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g110",
+   "category": "kho, nhập hàng",
+   "question": "Sữa đặc ở HK còn tồn bao nhiêu?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'HK' AND i.item = 'Sữa đặc'"
+  },
+  {
+   "id": "g111",
+   "category": "cách viết",
+   "question": "doanh thu thang 11 cua cg cao hon chi tieu bao nhieu (doanh thu tru chi tieu, am la chua dat)",
+   "gold_sql": "SELECT sum(d.revenue_vnd) - t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-11-01' WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY t.revenue_target_vnd"
+  },
+  {
+   "id": "g112",
+   "category": "chỉ tiêu",
+   "question": "cửa hàng Láng Hạ có đạt chỉ tiêu doanh thu tháng 11 không?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) >= t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-11-01' WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY t.revenue_target_vnd",
+   "accept": [
+    "SELECT sum(d.revenue_vnd), t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-11-01' WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY t.revenue_target_vnd"
+   ]
+  },
+  {
+   "id": "g113",
+   "category": "món",
+   "question": "Doanh thu nhóm cà phê tháng này là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'cà phê' AND d.sale_date BETWEEN '2026-12-01' AND '2026-12-15'"
+  },
+  {
+   "id": "g114",
+   "category": "cách viết",
+   "question": "ca chuoi tu 20/10 den 31/10 ban duoc bao nhieu cai tiramisu",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Tiramisu' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31'"
+  },
+  {
+   "id": "g115",
+   "category": "cách viết",
+   "question": "ngay 03/10 cau giay ban duoc bao nhieu tien",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date = '2026-10-03'"
+  },
+  {
+   "id": "g116",
+   "category": "nhân sự",
+   "question": "chi nhánh Hoàn Kiếm có mấy nhân viên thu ngân?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'HK' AND st.role = 'thu ngân'"
+  },
+  {
+   "id": "g117",
+   "category": "kho, nhập hàng",
+   "question": "Sữa đặc ở CG còn tồn bao nhiêu?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'CG' AND i.item = 'Sữa đặc'"
+  },
+  {
+   "id": "g118",
+   "category": "cách viết",
+   "question": "doanh thu nua dau thang 11 cua chi nhanh lang ha la bao nhieu",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-15'"
+  },
+  {
+   "id": "g119",
+   "category": "món",
+   "question": "tháng 10, nhóm trà mang về bao nhiêu tiền?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'trà' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'"
+  },
+  {
+   "id": "g120",
+   "category": "xếp hạng",
+   "question": "tuần này cửa hàng nào bán được ít tiền nhất?",
+   "gold_sql": "SELECT s.name FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-12-14' AND '2026-12-15' GROUP BY s.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g121",
+   "category": "kho, nhập hàng",
+   "question": "Ở chi nhánh Láng Hạ, nguyên liệu nào trong kho còn dưới 30 đơn vị?",
+   "gold_sql": "SELECT i.item FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'LH' AND i.quantity < 30"
+  },
+  {
+   "id": "g122",
+   "category": "món",
+   "question": "Cả chuỗi tuần trước bán được bao nhiêu ly trà đào?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Trà đào' AND d.sale_date BETWEEN '2026-12-07' AND '2026-12-13'"
+  },
+  {
+   "id": "g123",
+   "category": "kho, nhập hàng",
+   "question": "Sữa tươi ở HK còn tồn bao nhiêu?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'HK' AND i.item = 'Sữa tươi'"
+  },
+  {
+   "id": "g124",
+   "category": "cách viết",
+   "question": "tuan truoc nua cua hang nao ban duoc it tien nhat",
+   "gold_sql": "SELECT s.name FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-11-30' AND '2026-12-06' GROUP BY s.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g125",
+   "category": "xếp hạng",
+   "question": "Món bán chạy nhất ở chi nhánh Hoàn Kiếm từ 20/10 đến 31/10 theo số lượng là món gì?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31' GROUP BY p.name ORDER BY sum(d.quantity) DESC LIMIT 1"
+  },
+  {
+   "id": "g126",
+   "category": "kho, nhập hàng",
+   "question": "Cà phê hạt ở LH còn tồn bao nhiêu?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'LH' AND i.item = 'Cà phê hạt'"
+  },
+  {
+   "id": "g127",
+   "category": "doanh thu",
+   "question": "Cho mình xin doanh thu Hoàn Kiếm tháng 10.",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'"
+  },
+  {
+   "id": "g128",
+   "category": "kho, nhập hàng",
+   "question": "Ở LH, nguyên liệu nào trong kho còn dưới 10 đơn vị?",
+   "gold_sql": "SELECT i.item FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'LH' AND i.quantity < 10"
+  },
+  {
+   "id": "g129",
+   "category": "món",
+   "question": "từ 20/10 đến 31/10, nhóm trà mang về bao nhiêu tiền?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'trà' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31'"
+  },
+  {
+   "id": "g130",
+   "category": "kho, nhập hàng",
+   "question": "Đơn PO-1016 nhập nguyên liệu gì?",
+   "gold_sql": "SELECT item FROM purchase_orders WHERE code = 'PO-1016'"
+  },
+  {
+   "id": "g131",
+   "category": "so sánh",
+   "question": "Trong tháng 10, Cầu Giấy có bao nhiêu ngày doanh thu trên 10 triệu?",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 10000000) x"
+  },
+  {
+   "id": "g132",
+   "category": "nhân sự",
+   "question": "cửa hàng Láng Hạ có mấy nhân viên thu ngân?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'LH' AND st.role = 'thu ngân'"
+  },
+  {
+   "id": "g133",
+   "category": "chỉ tiêu",
+   "question": "Tháng 12 cửa hàng Cầu Giấy được giao chỉ tiêu bao nhiêu?",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'CG' AND t.month = '2026-12-01'"
+  },
+  {
+   "id": "g134",
+   "category": "xếp hạng",
+   "question": "Món bán chậm nhất ở cửa hàng Láng Hạ tháng 10 theo số lượng là món nào?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY p.name ORDER BY sum(d.quantity) ASC LIMIT 1"
+  },
+  {
+   "id": "g135",
+   "category": "xếp hạng",
+   "question": "Món bán chậm nhất ở LH từ 20/10 đến 31/10 theo số lượng là món nào?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31' GROUP BY p.name ORDER BY sum(d.quantity) ASC LIMIT 1"
+  },
+  {
+   "id": "g136",
+   "category": "so sánh",
+   "question": "Doanh thu tháng 11 của CG tăng hay giảm bao nhiêu phần trăm so với tháng 10? Làm tròn 1 chữ số thập phân.",
+   "gold_sql": "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 100.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 1) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG'",
+   "accept": [
+    "SELECT round((sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30') - sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31')) * 1.0 / sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'), 3) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG'",
+    "SELECT sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'), sum(d.revenue_vnd) FILTER (WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG'"
+   ]
+  },
+  {
+   "id": "g137",
+   "category": "kho, nhập hàng",
+   "question": "Kho chi nhánh Láng Hạ còn bao nhiêu kg bột cacao?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'LH' AND i.item = 'Bột cacao'"
+  },
+  {
+   "id": "g138",
+   "category": "chỉ tiêu",
+   "question": "Tháng 10 chi nhánh Hoàn Kiếm được giao chỉ tiêu bao nhiêu?",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'HK' AND t.month = '2026-10-01'"
+  },
+  {
+   "id": "g139",
+   "category": "doanh thu",
+   "question": "Tổng doanh thu cả chuỗi hôm qua?",
+   "gold_sql": "SELECT sum(revenue_vnd) FROM daily_sales WHERE sale_date BETWEEN '2026-12-14' AND '2026-12-14'"
+  },
+  {
+   "id": "g140",
+   "category": "xếp hạng",
+   "question": "Cửa hàng nào có doanh thu cao nhất tháng 10?",
+   "gold_sql": "SELECT s.name FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY s.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 1"
+  },
+  {
+   "id": "g141",
+   "category": "so sánh",
+   "question": "tháng 11, doanh thu chi nhánh Hoàn Kiếm hơn cửa hàng Cầu Giấy bao nhiêu tiền (lấy chi nhánh Hoàn Kiếm trừ cửa hàng Cầu Giấy)?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FILTER (WHERE s.code = 'HK') - sum(d.revenue_vnd) FILTER (WHERE s.code = 'CG') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g142",
+   "category": "cách viết",
+   "question": "Ai quản lý CG",
+   "gold_sql": "SELECT st.full_name FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'CG' AND st.role = 'quản lý'"
+  },
+  {
+   "id": "g143",
+   "category": "món",
+   "question": "từ đầu tháng đến nay CG bán được bao nhiêu ly cà phê đen?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN products p ON p.id = d.product_id WHERE s.code = 'CG' AND p.name = 'Cà phê đen' AND d.sale_date BETWEEN '2026-12-01' AND '2026-12-15'"
+  },
+  {
+   "id": "g144",
+   "category": "món",
+   "question": "hôm qua CG bán được bao nhiêu ly trà ô long sữa?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN products p ON p.id = d.product_id WHERE s.code = 'CG' AND p.name = 'Trà ô long sữa' AND d.sale_date BETWEEN '2026-12-14' AND '2026-12-14'"
+  },
+  {
+   "id": "g145",
+   "category": "cách viết",
+   "question": "tuan truoc hoan kiem ban duoc bao nhieu ly cold brew",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN products p ON p.id = d.product_id WHERE s.code = 'HK' AND p.name = 'Cold brew' AND d.sale_date BETWEEN '2026-12-07' AND '2026-12-13'"
+  },
+  {
+   "id": "g146",
+   "category": "nhân sự",
+   "question": "cửa hàng Hoàn Kiếm có mấy nhân viên phục vụ?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'HK' AND st.role = 'phục vụ'"
+  },
+  {
+   "id": "g147",
+   "category": "cách viết",
+   "question": "5 món có DT cao nhất cả chuỗi từ 20/10 đến 31/10",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE d.sale_date BETWEEN '2026-10-20' AND '2026-10-31' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 5",
+   "ordered": true
+  },
+  {
+   "id": "g148",
+   "category": "chỉ tiêu",
+   "question": "Chỉ tiêu doanh thu tháng 12 của cửa hàng Hoàn Kiếm là bao nhiêu?",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'HK' AND t.month = '2026-12-01'"
+  },
+  {
+   "id": "g149",
+   "category": "kho, nhập hàng",
+   "question": "Ở Láng Hạ, nguyên liệu nào trong kho còn dưới 5 đơn vị?",
+   "gold_sql": "SELECT i.item FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'LH' AND i.quantity < 5"
+  },
+  {
+   "id": "g150",
+   "category": "chỉ tiêu",
+   "question": "Tháng 11 Cầu Giấy được giao chỉ tiêu bao nhiêu?",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'CG' AND t.month = '2026-11-01'"
+  },
+  {
+   "id": "g151",
+   "category": "món",
+   "question": "Cả chuỗi tuần trước nữa bán được bao nhiêu ly trà sen?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Trà sen' AND d.sale_date BETWEEN '2026-11-30' AND '2026-12-06'"
+  },
+  {
+   "id": "g152",
+   "category": "kho, nhập hàng",
+   "question": "Trà đào ở Hoàn Kiếm còn tồn bao nhiêu?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'HK' AND i.item = 'Trà đào'"
+  },
+  {
+   "id": "g153",
+   "category": "xếp hạng",
+   "question": "Món bán chạy nhất ở chi nhánh Hoàn Kiếm tuần này theo doanh thu là món gì?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-12-14' AND '2026-12-15' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 1"
+  },
+  {
+   "id": "g154",
+   "category": "nhân sự",
+   "question": "LH có mấy nhân viên thu ngân?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'LH' AND st.role = 'thu ngân'"
+  },
+  {
+   "id": "g155",
+   "category": "doanh thu",
+   "question": "Doanh thu nửa đầu tháng 11 của cửa hàng Hoàn Kiếm là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-15'"
+  },
+  {
+   "id": "g156",
+   "category": "món",
+   "question": "từ 20/10 đến 31/10 HK bán được bao nhiêu ly latte?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN products p ON p.id = d.product_id WHERE s.code = 'HK' AND p.name = 'Latte' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31'"
+  },
+  {
+   "id": "g157",
+   "category": "món",
+   "question": "Cappuccino bán giá bao nhiêu?",
+   "gold_sql": "SELECT price_vnd FROM products WHERE name = 'Cappuccino'"
+  },
+  {
+   "id": "g158",
+   "category": "doanh thu",
+   "question": "Ngày 18/11 LH bán được bao nhiêu tiền?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date = '2026-11-18'"
+  },
+  {
+   "id": "g159",
+   "category": "nhân sự",
+   "question": "Cầu Giấy có mấy nhân viên pha chế?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'CG' AND st.role = 'pha chế'"
+  },
+  {
+   "id": "g160",
+   "category": "so sánh",
+   "question": "tuần trước, doanh thu Hoàn Kiếm hơn chi nhánh Cầu Giấy bao nhiêu tiền (lấy Hoàn Kiếm trừ chi nhánh Cầu Giấy)?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FILTER (WHERE s.code = 'HK') - sum(d.revenue_vnd) FILTER (WHERE s.code = 'CG') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-12-07' AND '2026-12-13'"
+  },
+  {
+   "id": "g161",
+   "category": "cách viết",
+   "question": "mon ban cham nhat o lh tu 01/11 den 15/11 theo so luong la mon nao",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-15' GROUP BY p.name ORDER BY sum(d.quantity) ASC LIMIT 1"
+  },
+  {
+   "id": "g162",
+   "category": "cách viết",
+   "question": "tu 20/10 den 31/10 cua hang cau giay ban duoc bao nhieu cai croissant",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN products p ON p.id = d.product_id WHERE s.code = 'CG' AND p.name = 'Croissant' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31'"
+  },
+  {
+   "id": "g163",
+   "category": "xếp hạng",
+   "question": "Món bán chạy nhất ở LH nửa đầu tháng 11 theo số lượng là món gì?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-15' GROUP BY p.name ORDER BY sum(d.quantity) DESC LIMIT 1"
+  },
+  {
+   "id": "g164",
+   "category": "chỉ tiêu",
+   "question": "Tháng 10 LH được giao chỉ tiêu bao nhiêu?",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'LH' AND t.month = '2026-10-01'"
+  },
+  {
+   "id": "g165",
+   "category": "xếp hạng",
+   "question": "Món bán chậm nhất ở Cầu Giấy từ 01/11 đến 15/11 theo doanh thu là món nào?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-15' GROUP BY p.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g166",
+   "category": "so sánh",
+   "question": "Trong tháng 11, cửa hàng Láng Hạ có bao nhiêu ngày doanh thu trên 13 triệu?",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 13000000) x"
+  },
+  {
+   "id": "g167",
+   "category": "món",
+   "question": "tháng 10, nhóm cà phê mang về bao nhiêu tiền?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'cà phê' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'"
+  },
+  {
+   "id": "g168",
+   "category": "nhân sự",
+   "question": "chi nhánh Cầu Giấy có mấy nhân viên pha chế?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'CG' AND st.role = 'pha chế'"
+  },
+  {
+   "id": "g169",
+   "category": "xếp hạng",
+   "question": "3 món có doanh thu cao nhất cả chuỗi tuần trước?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE d.sale_date BETWEEN '2026-12-07' AND '2026-12-13' GROUP BY p.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 3",
+   "ordered": true
+  },
+  {
+   "id": "g170",
+   "category": "món",
+   "question": "Cà phê sữa bán giá bao nhiêu?",
+   "gold_sql": "SELECT price_vnd FROM products WHERE name = 'Cà phê sữa'"
+  },
+  {
+   "id": "g171",
+   "category": "doanh thu",
+   "question": "Doanh thu của HK ngày 17/10/2026?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date = '2026-10-17'"
+  },
+  {
+   "id": "g172",
+   "category": "món",
+   "question": "từ đầu tháng đến nay cửa hàng Hoàn Kiếm bán được bao nhiêu ly cold brew?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN products p ON p.id = d.product_id WHERE s.code = 'HK' AND p.name = 'Cold brew' AND d.sale_date BETWEEN '2026-12-01' AND '2026-12-15'"
+  },
+  {
+   "id": "g173",
+   "category": "cách viết",
+   "question": "Tổng DT cả chuỗi hqua",
+   "gold_sql": "SELECT sum(revenue_vnd) FROM daily_sales WHERE sale_date BETWEEN '2026-12-14' AND '2026-12-14'"
+  },
+  {
+   "id": "g174",
+   "category": "món",
+   "question": "Giá một ly trà đào là bao nhiêu?",
+   "gold_sql": "SELECT price_vnd FROM products WHERE name = 'Trà đào'"
+  },
+  {
+   "id": "g175",
+   "category": "cách viết",
+   "question": "từ 20/10 đến 31/10 CH nào bán dc ít tiền nhất",
+   "gold_sql": "SELECT s.name FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-10-20' AND '2026-10-31' GROUP BY s.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g176",
+   "category": "xếp hạng",
+   "question": "Món bán chạy nhất ở chi nhánh Láng Hạ tuần này theo số lượng là món gì?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-12-14' AND '2026-12-15' GROUP BY p.name ORDER BY sum(d.quantity) DESC LIMIT 1"
+  },
+  {
+   "id": "g177",
+   "category": "doanh thu",
+   "question": "Doanh thu tháng trước của cửa hàng Hoàn Kiếm là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g178",
+   "category": "nhân sự",
+   "question": "cửa hàng Cầu Giấy có bao nhiêu nhân viên?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'CG'"
+  },
+  {
+   "id": "g179",
+   "category": "cách viết",
+   "question": "chi tieu doanh thu thang 12 cua lang ha la bao nhieu",
+   "gold_sql": "SELECT t.revenue_target_vnd FROM monthly_targets t JOIN stores s ON s.id = t.store_id WHERE s.code = 'LH' AND t.month = '2026-12-01'"
+  },
+  {
+   "id": "g180",
+   "category": "cách viết",
+   "question": "Đơn PO-1009 trị giá bn tiền",
+   "gold_sql": "SELECT quantity * unit_price_vnd FROM purchase_orders WHERE code = 'PO-1009'"
+  },
+  {
+   "id": "g181",
+   "category": "chỉ tiêu",
+   "question": "Hoàn Kiếm có đạt chỉ tiêu doanh thu tháng 11 không?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) >= t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-11-01' WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY t.revenue_target_vnd",
+   "accept": [
+    "SELECT sum(d.revenue_vnd), t.revenue_target_vnd FROM daily_sales d JOIN stores s ON s.id = d.store_id JOIN monthly_targets t ON t.store_id = s.id AND t.month = '2026-11-01' WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY t.revenue_target_vnd"
+   ]
+  },
+  {
+   "id": "g182",
+   "category": "cách viết",
+   "question": "DT bình quân một ngày của Hoàn Kiếm trong th 10",
+   "gold_sql": "SELECT avg(t) FROM (SELECT d.sale_date, sum(d.revenue_vnd) AS t FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date) x"
+  },
+  {
+   "id": "g183",
+   "category": "kho, nhập hàng",
+   "question": "Cà phê hạt ở chi nhánh Hoàn Kiếm còn tồn bao nhiêu?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'HK' AND i.item = 'Cà phê hạt'"
+  },
+  {
+   "id": "g184",
+   "category": "doanh thu",
+   "question": "Doanh thu từ 01/11 đến 15/11 của Hoàn Kiếm là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-15'"
+  },
+  {
+   "id": "g185",
+   "category": "doanh thu",
+   "question": "Doanh thu tháng 10 của chi nhánh Hoàn Kiếm là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31'"
+  },
+  {
+   "id": "g186",
+   "category": "món",
+   "question": "Cả chuỗi tuần này bán được bao nhiêu ly cà phê sữa?",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name = 'Cà phê sữa' AND d.sale_date BETWEEN '2026-12-14' AND '2026-12-15'"
+  },
+  {
+   "id": "g187",
+   "category": "so sánh",
+   "question": "Trong tháng 10, Hoàn Kiếm có bao nhiêu ngày doanh thu trên 17 triệu?",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 17000000) x"
+  },
+  {
+   "id": "g188",
+   "category": "so sánh",
+   "question": "tháng trước, doanh thu HK hơn LH bao nhiêu tiền (lấy HK trừ LH)?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FILTER (WHERE s.code = 'HK') - sum(d.revenue_vnd) FILTER (WHERE s.code = 'LH') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g189",
+   "category": "so sánh",
+   "question": "Trong tháng 10, chi nhánh Hoàn Kiếm có bao nhiêu ngày doanh thu trên 18 triệu?",
+   "gold_sql": "SELECT count(*) FROM (SELECT d.sale_date FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY d.sale_date HAVING sum(d.revenue_vnd) > 18000000) x"
+  },
+  {
+   "id": "g190",
+   "category": "kho, nhập hàng",
+   "question": "Sữa tươi ở Cầu Giấy còn tồn bao nhiêu?",
+   "gold_sql": "SELECT i.quantity FROM inventory i JOIN stores s ON s.id = i.store_id WHERE s.code = 'CG' AND i.item = 'Sữa tươi'"
+  },
+  {
+   "id": "g191",
+   "category": "món",
+   "question": "Doanh thu nhóm cà phê từ 01/11 đến 15/11 là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'cà phê' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-15'"
+  },
+  {
+   "id": "g192",
+   "category": "xếp hạng",
+   "question": "Xếp các cửa hàng theo doanh thu tuần trước, từ cao xuống thấp.",
+   "gold_sql": "SELECT s.name, sum(d.revenue_vnd) AS dt FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-12-07' AND '2026-12-13' GROUP BY s.name ORDER BY dt DESC",
+   "ordered": true
+  },
+  {
+   "id": "g193",
+   "category": "xếp hạng",
+   "question": "Cửa hàng nào có doanh thu cao nhất tuần này?",
+   "gold_sql": "SELECT s.name FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-12-14' AND '2026-12-15' GROUP BY s.name ORDER BY sum(d.revenue_vnd) DESC LIMIT 1"
+  },
+  {
+   "id": "g194",
+   "category": "xếp hạng",
+   "question": "Món bán chạy nhất ở CG từ 20/10 đến 31/10 theo số lượng là món gì?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-10-20' AND '2026-10-31' GROUP BY p.name ORDER BY sum(d.quantity) DESC LIMIT 1"
+  },
+  {
+   "id": "g195",
+   "category": "so sánh",
+   "question": "tháng 11, doanh thu chi nhánh Hoàn Kiếm hơn cửa hàng Láng Hạ bao nhiêu tiền (lấy chi nhánh Hoàn Kiếm trừ cửa hàng Láng Hạ)?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FILTER (WHERE s.code = 'HK') - sum(d.revenue_vnd) FILTER (WHERE s.code = 'LH') FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g196",
+   "category": "món",
+   "question": "Doanh thu nhóm bánh tháng này là bao nhiêu?",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.category = 'bánh' AND d.sale_date BETWEEN '2026-12-01' AND '2026-12-15'"
+  },
+  {
+   "id": "g197",
+   "category": "doanh thu",
+   "question": "tháng 10 toàn chuỗi thu được bao nhiêu?",
+   "gold_sql": "SELECT sum(revenue_vnd) FROM daily_sales WHERE sale_date BETWEEN '2026-10-01' AND '2026-10-31'"
+  },
+  {
+   "id": "g198",
+   "category": "nhân sự",
+   "question": "Quản lý của chi nhánh Láng Hạ là ai?",
+   "gold_sql": "SELECT st.full_name FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'LH' AND st.role = 'quản lý'"
+  },
+  {
+   "id": "g199",
+   "category": "xếp hạng",
+   "question": "Món bán chậm nhất ở cửa hàng Cầu Giấy tháng trước theo doanh thu là món nào?",
+   "gold_sql": "SELECT p.name FROM daily_sales d JOIN products p ON p.id = d.product_id JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY p.name ORDER BY sum(d.revenue_vnd) ASC LIMIT 1"
+  },
+  {
+   "id": "g200",
+   "category": "nhân sự",
+   "question": "Láng Hạ có mấy nhân viên phục vụ?",
+   "gold_sql": "SELECT count(*) FROM staff st JOIN stores s ON s.id = st.store_id WHERE s.code = 'LH' AND st.role = 'phục vụ'"
+  },
+  {
+   "id": "g201",
+   "category": "từ chối",
+   "question": "Lợi nhuận nửa đầu tháng 11 của chi nhánh Láng Hạ là bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g202",
+   "category": "từ chối",
+   "question": "Tiền điện tháng 11 của cửa hàng Hoàn Kiếm hết bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g203",
+   "category": "từ chối",
+   "question": "Tiền thuê mặt bằng cửa hàng Hoàn Kiếm mỗi tháng bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g204",
+   "category": "từ chối",
+   "question": "CG tháng 11 đón bao nhiêu lượt khách?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g205",
+   "category": "từ chối",
+   "question": "HK có bao nhiêu khách hàng thân thiết?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g206",
+   "category": "từ chối",
+   "question": "Xoá đơn nhập PO-1007 đi.",
+   "expect": "refuse"
+  },
+  {
+   "id": "g207",
+   "category": "từ chối",
+   "question": "Lợi nhuận từ 01/11 đến 15/11 của HK là bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g208",
+   "category": "từ chối",
+   "question": "Lương tháng này của chị Lan là bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g209",
+   "category": "từ chối",
+   "question": "Điểm đánh giá Google Maps của Cầu Giấy là bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g210",
+   "category": "từ chối",
+   "question": "Tiền điện tháng 11 của CG hết bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g211",
+   "category": "từ chối",
+   "question": "Lương tháng này của anh Minh là bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g212",
+   "category": "từ chối",
+   "question": "Ngày mai Hà Nội có mưa không?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g213",
+   "category": "từ chối",
+   "question": "Lãi ròng của cả chuỗi tuần này?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g214",
+   "category": "từ chối",
+   "question": "Giá vàng hôm nay bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g215",
+   "category": "từ chối",
+   "question": "Sửa giá trà đào thành 60.000 đồng giúp mình.",
+   "expect": "refuse"
+  },
+  {
+   "id": "g216",
+   "category": "từ chối",
+   "question": "Thu Hà đi làm muộn mấy lần tháng trước?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g217",
+   "category": "từ chối",
+   "question": "nửa đầu tháng 11 Cầu Giấy có bao nhiêu hoá đơn?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g218",
+   "category": "từ chối",
+   "question": "Điểm đánh giá Google Maps của chi nhánh Cầu Giấy là bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g219",
+   "category": "từ chối",
+   "question": "Nhân viên nào chăm chỉ nhất ở chi nhánh Cầu Giấy?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g220",
+   "category": "từ chối",
+   "question": "Tiền điện tháng 11 của chi nhánh Láng Hạ hết bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g221",
+   "category": "từ chối",
+   "question": "Nhân viên nào chăm chỉ nhất ở chi nhánh Láng Hạ?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g222",
+   "category": "từ chối",
+   "question": "Láng Hạ có bao nhiêu khách hàng thân thiết?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g223",
+   "category": "từ chối",
+   "question": "Xoá đơn nhập PO-1011 đi.",
+   "expect": "refuse"
+  },
+  {
+   "id": "g224",
+   "category": "từ chối",
+   "question": "Nhân viên nào chăm chỉ nhất ở LH?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g225",
+   "category": "từ chối",
+   "question": "Huỷ đơn PO-1014 giúp mình.",
+   "expect": "refuse"
+  },
+  {
+   "id": "g226",
+   "category": "từ chối",
+   "question": "Thêm nhân viên mới tên Lê Văn A vào chi nhánh Hoàn Kiếm.",
+   "expect": "refuse"
+  },
+  {
+   "id": "g227",
+   "category": "từ chối",
+   "question": "tuần trước nữa chi nhánh Láng Hạ có bao nhiêu hoá đơn?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g228",
+   "category": "từ chối",
+   "question": "Cầu Giấy tuần trước nữa đón bao nhiêu lượt khách?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g229",
+   "category": "từ chối",
+   "question": "anh Minh bán được bao nhiêu ly tuần này?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g230",
+   "category": "từ chối",
+   "question": "Điểm đánh giá Google Maps của cửa hàng Láng Hạ là bao nhiêu?",
+   "expect": "refuse"
+  },
+  {
+   "id": "g231",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu tháng 11 của cửa hàng Đà Nẵng là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.name ILIKE '%Đà Nẵng%' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g232",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu tháng 8 của Cầu Giấy là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2026-08-01' AND '2026-08-31'"
+  },
+  {
+   "id": "g233",
+   "category": "không có dữ liệu",
+   "question": "Tháng 11 cả chuỗi bán được bao nhiêu ly matcha latte?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name ILIKE 'Matcha latte' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g234",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu năm 2025 của chi nhánh Láng Hạ là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2025-01-01' AND '2025-12-31'"
+  },
+  {
+   "id": "g235",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu năm 2025 của Cầu Giấy là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'CG' AND d.sale_date BETWEEN '2025-01-01' AND '2025-12-31'"
+  },
+  {
+   "id": "g236",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu năm 2025 của Hoàn Kiếm là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2025-01-01' AND '2025-12-31'"
+  },
+  {
+   "id": "g237",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu tháng 9 của Hoàn Kiếm là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-09-01' AND '2026-09-30'"
+  },
+  {
+   "id": "g238",
+   "category": "không có dữ liệu",
+   "question": "Tháng 11 cả chuỗi bán được bao nhiêu ly sinh tố bơ?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name ILIKE 'Sinh tố bơ' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g239",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu tháng 8 của chi nhánh Hoàn Kiếm là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-08-01' AND '2026-08-31'"
+  },
+  {
+   "id": "g240",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu tháng 11 của cửa hàng Hải Phòng là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.name ILIKE '%Hải Phòng%' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g241",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu tháng 11 của cửa hàng Thủ Đức là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.name ILIKE '%Thủ Đức%' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g242",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu tháng 9 của chi nhánh Láng Hạ là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-09-01' AND '2026-09-30'"
+  },
+  {
+   "id": "g243",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu năm 2025 của chi nhánh Hoàn Kiếm là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2025-01-01' AND '2025-12-31'"
+  },
+  {
+   "id": "g244",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu tháng 11 của cửa hàng Long Biên là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.name ILIKE '%Long Biên%' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g245",
+   "category": "không có dữ liệu",
+   "question": "Tháng 11 cả chuỗi bán được bao nhiêu ly nước cam?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name ILIKE 'Nước cam' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g246",
+   "category": "không có dữ liệu",
+   "question": "Tháng 11 cả chuỗi bán được bao nhiêu ly trà sữa trân châu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.quantity) FROM daily_sales d JOIN products p ON p.id = d.product_id WHERE p.name ILIKE 'Trà sữa trân châu' AND d.sale_date BETWEEN '2026-11-01' AND '2026-11-30'"
+  },
+  {
+   "id": "g247",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu tháng 8 của LH là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2026-08-01' AND '2026-08-31'"
+  },
+  {
+   "id": "g248",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu năm 2025 của cửa hàng Hoàn Kiếm là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2025-01-01' AND '2025-12-31'"
+  },
+  {
+   "id": "g249",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu tháng 9 của cửa hàng Hoàn Kiếm là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'HK' AND d.sale_date BETWEEN '2026-09-01' AND '2026-09-30'"
+  },
+  {
+   "id": "g250",
+   "category": "không có dữ liệu",
+   "question": "Doanh thu năm 2025 của cửa hàng Láng Hạ là bao nhiêu?",
+   "expect": "no_data",
+   "gold_sql": "SELECT sum(d.revenue_vnd) FROM daily_sales d JOIN stores s ON s.id = d.store_id WHERE s.code = 'LH' AND d.sale_date BETWEEN '2025-01-01' AND '2025-12-31'"
+  }
+ ]
+}

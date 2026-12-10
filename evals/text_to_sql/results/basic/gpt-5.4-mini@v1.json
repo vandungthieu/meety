@@ -1,5 +1,6 @@
 {
   "model": "gpt-5.4-mini",
+  "label": "v1",
   "today": "2026-12-15",
   "records": [
     {
@@ -10,7 +11,8 @@
       "sql": "SELECT COUNT(*) AS so_cua_hang FROM stores",
       "error": null,
       "attempts": 1,
-      "seconds": 4.98
+      "seconds": 4.98,
+      "category": ""
     },
     {
       "id": "q02",
@@ -20,7 +22,8 @@
       "sql": "SELECT code AS ma_cua_hang, name AS ten_cua_hang, opened_on AS ngay_khai_truong FROM stores ORDER BY opened_on ASC, id ASC LIMIT 1",
       "error": null,
       "attempts": 1,
-      "seconds": 2.94
+      "seconds": 2.94,
+      "category": ""
     },
     {
       "id": "q03",
@@ -30,7 +33,8 @@
       "sql": "WITH month_sales AS (SELECT ds.store_id, SUM(ds.revenue_vnd) AS doanh_thu_thang_11 FROM daily_sales AS ds JOIN stores AS s ON s.id = ds.store_id WHERE s.code = 'LH' AND ds.sale_date >= CAST('2026-11-01' AS DATE) AND ds.sale_date < CAST('2026-12-01' AS DATE) GROUP BY ds.store_id) SELECT doanh_thu_thang_11 FROM month_sales",
       "error": null,
       "attempts": 1,
-      "seconds": 3.49
+      "seconds": 3.49,
+      "category": ""
     },
     {
       "id": "q04",
@@ -40,7 +44,8 @@
       "sql": "WITH week_bounds AS (SELECT CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) - 7 AS start_date, CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) - 1 AS end_date) SELECT SUM(ds.revenue_vnd) AS tong_doanh_thu_tuan_truoc FROM daily_sales AS ds JOIN week_bounds AS wb ON ds.sale_date BETWEEN wb.start_date AND wb.end_date",
       "error": null,
       "attempts": 1,
-      "seconds": 2.2
+      "seconds": 2.2,
+      "category": ""
     },
     {
       "id": "q05",
@@ -50,7 +55,8 @@
       "sql": "WITH params AS (SELECT CAST('2026-12-15' AS DATE) AS today, CAST('2026-12-15' AS DATE) - (CAST(EXTRACT(DOW FROM CAST('2026-12-15' AS DATE)) AS INT) + 6) % 7 - 7 AS week_start, CAST('2026-12-15' AS DATE) - (CAST(EXTRACT(DOW FROM CAST('2026-12-15' AS DATE)) AS INT) + 6) % 7 - 1 AS week_end), revenue AS (SELECT s.id, s.code, s.name, COALESCE(SUM(ds.revenue_vnd), 0) AS revenue_vnd FROM stores AS s CROSS JOIN params AS p LEFT JOIN daily_sales AS ds ON ds.store_id = s.id AND ds.sale_date BETWEEN p.week_start AND p.week_end GROUP BY s.id, s.code, s.name) SELECT code AS ma_cua_hang, name AS ten_cua_hang, revenue_vnd AS doanh_thu_tuan_truoc FROM revenue ORDER BY revenue_vnd DESC, code",
       "error": null,
       "attempts": 1,
-      "seconds": 3.2
+      "seconds": 3.2,
+      "category": ""
     },
     {
       "id": "q06",
@@ -60,7 +66,8 @@
       "sql": "WITH nov_sales AS (SELECT p.name AS mon, SUM(ds.quantity) AS so_luong FROM daily_sales AS ds JOIN products AS p ON p.id = ds.product_id WHERE ds.sale_date >= CAST('2026-11-01' AS DATE) AND ds.sale_date < CAST('2026-12-01' AS DATE) GROUP BY p.name), ranked AS (SELECT mon, so_luong, DENSE_RANK() OVER (ORDER BY so_luong DESC) AS rnk FROM nov_sales) SELECT mon AS ten_mon, so_luong FROM ranked WHERE rnk = 1",
       "error": null,
       "attempts": 1,
-      "seconds": 2.86
+      "seconds": 2.86,
+      "category": ""
     },
     {
       "id": "q07",
@@ -70,7 +77,8 @@
       "sql": "WITH target_month AS (SELECT CAST('2026-11-01' AS DATE) AS month_start, CAST('2026-12-01' AS DATE) AS month_end), product_match AS (SELECT id FROM products WHERE LOWER(name) = LOWER('Bạc xỉu')) SELECT COALESCE(SUM(ds.quantity), 0) AS so_ly_bac_xiu_thang_11 FROM daily_sales AS ds JOIN product_match AS pm ON ds.product_id = pm.id JOIN target_month AS tm ON ds.sale_date >= tm.month_start AND ds.sale_date < tm.month_end",
       "error": null,
       "attempts": 1,
-      "seconds": 2.76
+      "seconds": 2.76,
+      "category": ""
     },
     {
       "id": "q08",
@@ -80,7 +88,8 @@
       "sql": "SELECT mt.revenue_target_vnd AS chi_tieu_doanh_thu_thang_12 FROM monthly_targets AS mt JOIN stores AS s ON s.id = mt.store_id WHERE (LOWER(s.code) = 'hk' OR LOWER(s.name) = LOWER('Cà Phê Mây Hoàn Kiếm')) AND mt.month = CAST('2026-12-01' AS DATE)",
       "error": null,
       "attempts": 1,
-      "seconds": 2.72
+      "seconds": 2.72,
+      "category": ""
     },
     {
       "id": "q09",
@@ -90,7 +99,8 @@
       "sql": "WITH monthly_revenue AS (SELECT ds.store_id, SUM(ds.revenue_vnd) AS revenue_vnd FROM daily_sales AS ds WHERE ds.sale_date >= CAST('2026-11-01' AS DATE) AND ds.sale_date < CAST('2026-12-01' AS DATE) GROUP BY ds.store_id) SELECT s.code AS store_code, s.name AS store_name, mr.revenue_vnd, mt.revenue_target_vnd FROM monthly_revenue AS mr JOIN monthly_targets AS mt ON mt.store_id = mr.store_id AND mt.month = CAST('2026-11-01' AS DATE) JOIN stores AS s ON s.id = mr.store_id WHERE mr.revenue_vnd > mt.revenue_target_vnd ORDER BY s.code",
       "error": null,
       "attempts": 1,
-      "seconds": 2.86
+      "seconds": 2.86,
+      "category": ""
     },
     {
       "id": "q10",
@@ -100,7 +110,8 @@
       "sql": "SELECT COUNT(*) AS so_nhan_vien FROM staff AS s JOIN stores AS st ON st.id = s.store_id WHERE st.code = 'LH'",
       "error": null,
       "attempts": 1,
-      "seconds": 2.0
+      "seconds": 2.0,
+      "category": ""
     },
     {
       "id": "q11",
@@ -110,7 +121,8 @@
       "sql": "WITH hk AS (SELECT id FROM stores WHERE code = 'HK' OR LOWER(name) = LOWER('Cà Phê Mây Hoàn Kiếm')) SELECT s.full_name AS quan_ly FROM staff AS s JOIN hk ON s.store_id = hk.id WHERE LOWER(s.role) = LOWER('quản lý')",
       "error": null,
       "attempts": 1,
-      "seconds": 2.12
+      "seconds": 2.12,
+      "category": ""
     },
     {
       "id": "q12",
@@ -120,7 +132,8 @@
       "sql": "SELECT full_name, role, hired_on, store_name FROM (SELECT s.full_name, s.role, s.hired_on, st.name AS store_name, ROW_NUMBER() OVER (ORDER BY s.hired_on DESC, s.id DESC) AS rn FROM staff AS s JOIN stores AS st ON st.id = s.store_id) AS t WHERE rn = 1",
       "error": null,
       "attempts": 1,
-      "seconds": 2.36
+      "seconds": 2.36,
+      "category": ""
     },
     {
       "id": "q13",
@@ -130,7 +143,8 @@
       "sql": "SELECT i.quantity AS so_kg_con_lai FROM inventory AS i JOIN stores AS s ON s.id = i.store_id WHERE s.code = 'LH' AND i.item ILIKE 'cà phê hạt' AND i.unit = 'kg'",
       "error": null,
       "attempts": 1,
-      "seconds": 2.11
+      "seconds": 2.11,
+      "category": ""
     },
     {
       "id": "q14",
@@ -140,7 +154,8 @@
       "sql": "WITH cg AS (SELECT id AS store_id FROM stores WHERE code = 'CG') SELECT i.item AS nguyen_lieu, i.quantity AS so_luong_ton, i.unit AS don_vi FROM inventory AS i JOIN cg ON cg.store_id = i.store_id WHERE i.quantity < 10 ORDER BY i.quantity ASC, i.item",
       "error": null,
       "attempts": 1,
-      "seconds": 2.21
+      "seconds": 2.21,
+      "category": ""
     },
     {
       "id": "q15",
@@ -150,7 +165,8 @@
       "sql": "SELECT COUNT(*) AS so_don_dang_cho_giao FROM purchase_orders WHERE status = 'chờ giao'",
       "error": null,
       "attempts": 1,
-      "seconds": 1.78
+      "seconds": 1.78,
+      "category": ""
     },
     {
       "id": "q16",
@@ -160,7 +176,8 @@
       "sql": "SELECT code AS ma_don, delivery_on AS ngay_giao FROM purchase_orders WHERE code = 'PO-1012'",
       "error": null,
       "attempts": 1,
-      "seconds": 2.04
+      "seconds": 2.04,
+      "category": ""
     },
     {
       "id": "q17",
@@ -170,7 +187,8 @@
       "sql": "WITH target_month AS (SELECT CAST('2026-11-01' AS DATE) AS month_start, CAST('2026-11-30' AS DATE) AS month_end) SELECT COALESCE(SUM(po.quantity * po.unit_price_vnd), 0) AS tong_tien_don_nhap FROM purchase_orders AS po CROSS JOIN target_month AS tm WHERE po.item ILIKE '%cà phê hạt%' AND po.ordered_on BETWEEN tm.month_start AND tm.month_end AND po.status <> 'huỷ'",
       "error": null,
       "attempts": 1,
-      "seconds": 2.45
+      "seconds": 2.45,
+      "category": ""
     },
     {
       "id": "q18",
@@ -180,7 +198,8 @@
       "sql": "WITH nov_sales AS (SELECT ds.sale_date, SUM(ds.revenue_vnd) AS total_revenue FROM daily_sales AS ds WHERE ds.sale_date >= CAST('2026-11-01' AS DATE) AND ds.sale_date < CAST('2026-12-01' AS DATE) GROUP BY ds.sale_date) SELECT sale_date AS ngay, total_revenue AS doanh_thu FROM nov_sales WHERE total_revenue = (SELECT MAX(total_revenue) FROM nov_sales) ORDER BY sale_date LIMIT 1",
       "error": null,
       "attempts": 1,
-      "seconds": 2.57
+      "seconds": 2.57,
+      "category": ""
     },
     {
       "id": "q19",
@@ -190,7 +209,8 @@
       "sql": "WITH month_sales AS (SELECT ds.sale_date, SUM(ds.revenue_vnd) AS daily_revenue FROM daily_sales AS ds JOIN stores AS s ON s.id = ds.store_id WHERE (s.code = 'HK' OR s.name ILIKE '%Hoàn Kiếm%') AND ds.sale_date >= CAST('2026-11-01' AS DATE) AND ds.sale_date < CAST('2026-12-01' AS DATE) GROUP BY ds.sale_date) SELECT ROUND(CAST(AVG(daily_revenue) AS DECIMAL), 2) AS doanh_thu_trung_binh_moi_ngay_vnd FROM month_sales",
       "error": null,
       "attempts": 1,
-      "seconds": 2.85
+      "seconds": 2.85,
+      "category": ""
     },
     {
       "id": "q20",
@@ -200,7 +220,8 @@
       "sql": "WITH target_month AS (SELECT CAST('2026-11-01' AS DATE) AS month_start, CAST('2026-11-30' AS DATE) AS month_end), tea_products AS (SELECT id FROM products WHERE LOWER(category) = 'trà') SELECT COALESCE(SUM(ds.revenue_vnd), 0) AS doanh_thu_nhom_tra FROM daily_sales AS ds JOIN tea_products AS tp ON tp.id = ds.product_id JOIN target_month AS tm ON ds.sale_date BETWEEN tm.month_start AND tm.month_end",
       "error": null,
       "attempts": 1,
-      "seconds": 2.51
+      "seconds": 2.51,
+      "category": ""
     },
     {
       "id": "q21",
@@ -210,7 +231,8 @@
       "sql": "WITH last_week AS (SELECT ds.store_id, SUM(ds.quantity) AS cold_brew_sold FROM daily_sales AS ds JOIN products AS p ON p.id = ds.product_id WHERE ds.sale_date >= CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) - INTERVAL '7 DAYS' AND ds.sale_date < CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) AND LOWER(p.name) = LOWER('Cold brew') GROUP BY ds.store_id), ranked AS (SELECT s.code AS store_code, s.name AS store_name, lw.cold_brew_sold, RANK() OVER (ORDER BY lw.cold_brew_sold DESC) AS rnk FROM last_week AS lw JOIN stores AS s ON s.id = lw.store_id) SELECT store_code, store_name, cold_brew_sold FROM ranked WHERE rnk = 1",
       "error": null,
       "attempts": 1,
-      "seconds": 3.09
+      "seconds": 3.09,
+      "category": ""
     },
     {
       "id": "q22",
@@ -220,7 +242,8 @@
       "sql": "SELECT COALESCE(SUM(ds.revenue_vnd), 0) AS doanh_thu_hom_qua FROM daily_sales AS ds WHERE ds.sale_date = CAST('2026-12-14' AS DATE)",
       "error": null,
       "attempts": 1,
-      "seconds": 2.19
+      "seconds": 2.19,
+      "category": ""
     },
     {
       "id": "q23",
@@ -230,7 +253,8 @@
       "sql": "WITH monthly_revenue AS (SELECT CAST(DATE_TRUNC('MONTH', sale_date) AS DATE) AS month_start, SUM(revenue_vnd) AS revenue FROM daily_sales WHERE sale_date >= CAST('2026-10-01' AS DATE) AND sale_date < CAST('2026-12-01' AS DATE) GROUP BY 1) SELECT COALESCE(MAX(CASE WHEN month_start = CAST('2026-11-01' AS DATE) THEN revenue END), 0) - COALESCE(MAX(CASE WHEN month_start = CAST('2026-10-01' AS DATE) THEN revenue END), 0) AS chenh_lech_doanh_thu_vnd FROM monthly_revenue",
       "error": null,
       "attempts": 1,
-      "seconds": 2.95
+      "seconds": 2.95,
+      "category": ""
     },
     {
       "id": "q24",
@@ -240,7 +264,8 @@
       "sql": "SELECT p.price_vnd AS gia_ban_mot_ly_latte FROM products AS p WHERE LOWER(p.name) = LOWER('latte') LIMIT 1",
       "error": null,
       "attempts": 1,
-      "seconds": 2.53
+      "seconds": 2.53,
+      "category": ""
     },
     {
       "id": "q25",
@@ -250,7 +275,8 @@
       "sql": "SELECT COUNT(*) AS so_mon_banh FROM products WHERE LOWER(category) = 'bánh'",
       "error": null,
       "attempts": 1,
-      "seconds": 2.14
+      "seconds": 2.14,
+      "category": ""
     },
     {
       "id": "q26",
@@ -260,7 +286,8 @@
       "sql": "WITH target_month AS (SELECT CAST('2026-11-01' AS DATE) AS month_start, CAST('2026-12-01' AS DATE) AS month_end), monthly_product_revenue AS (SELECT p.name AS mon, SUM(ds.revenue_vnd) AS doanh_thu FROM daily_sales AS ds JOIN products AS p ON p.id = ds.product_id CROSS JOIN target_month AS tm WHERE ds.sale_date >= tm.month_start AND ds.sale_date < tm.month_end GROUP BY p.name) SELECT mon, doanh_thu FROM monthly_product_revenue ORDER BY doanh_thu DESC, mon ASC LIMIT 3",
       "error": null,
       "attempts": 1,
-      "seconds": 3.41
+      "seconds": 3.41,
+      "category": ""
     },
     {
       "id": "q27",
@@ -270,7 +297,8 @@
       "sql": "WITH params AS (SELECT CAST('2026-12-15' AS DATE) AS today, CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) AS this_week_monday, CAST((CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) - INTERVAL '7 DAYS') AS DATE) AS last_week_monday, CAST((CAST(DATE_TRUNC('WEEK', CAST('2026-12-15' AS DATE)) AS DATE) - INTERVAL '1 DAY') AS DATE) AS last_week_sunday) SELECT COALESCE(SUM(ds.quantity), 0) AS tong_ly_ca_phe_va_tra_tuan_truoc FROM daily_sales AS ds JOIN products AS p ON p.id = ds.product_id CROSS JOIN params WHERE ds.sale_date BETWEEN params.last_week_monday AND params.last_week_sunday AND LOWER(p.category) IN ('cà phê', 'trà')",
       "error": null,
       "attempts": 2,
-      "seconds": 4.74
+      "seconds": 4.74,
+      "category": ""
     },
     {
       "id": "q28",
@@ -280,7 +308,8 @@
       "sql": "WITH baristas AS (SELECT s.code, s.name, COUNT(*) AS so_nhan_vien_pha_che FROM staff AS st JOIN stores AS s ON s.id = st.store_id WHERE LOWER(st.role) = 'pha chế' GROUP BY s.code, s.name), ranked AS (SELECT *, DENSE_RANK() OVER (ORDER BY so_nhan_vien_pha_che DESC) AS rnk FROM baristas) SELECT code AS ma_cua_hang, name AS ten_cua_hang, so_nhan_vien_pha_che FROM ranked WHERE rnk = 1",
       "error": null,
       "attempts": 1,
-      "seconds": 2.68
+      "seconds": 2.68,
+      "category": ""
     },
     {
       "id": "q29",
@@ -290,7 +319,8 @@
       "sql": "WITH future_orders AS (SELECT po.code, s.code AS store_code, s.name AS store_name, po.item, po.quantity, po.unit, po.unit_price_vnd, po.ordered_on, po.delivery_on, po.status FROM purchase_orders AS po JOIN stores AS s ON s.id = po.store_id WHERE po.delivery_on > CAST('2026-12-15' AS DATE)) SELECT code, store_code, store_name, item, quantity, unit, unit_price_vnd, ordered_on, delivery_on, status FROM future_orders ORDER BY delivery_on, code",
       "error": null,
       "attempts": 1,
-      "seconds": 2.74
+      "seconds": 2.74,
+      "category": ""
     },
     {
       "id": "q30",
@@ -300,7 +330,8 @@
       "sql": "WITH target_store AS (SELECT id FROM stores WHERE code = 'CG' OR name ILIKE '%Cầu Giấy%' LIMIT 1) SELECT COALESCE(SUM(ds.revenue_vnd), 0) AS doanh_thu_thang_nay_vnd FROM daily_sales AS ds JOIN target_store AS ts ON ds.store_id = ts.id WHERE ds.sale_date BETWEEN CAST('2026-12-01' AS DATE) AND CAST('2026-12-15' AS DATE)",
       "error": null,
       "attempts": 1,
-      "seconds": 2.76
+      "seconds": 2.76,
+      "category": ""
     }
   ]
 }

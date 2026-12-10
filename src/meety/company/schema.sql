@@ -1,4 +1,10 @@
 -- Chuỗi cà phê giả lập "Cà Phê Mây". Tiền tính bằng VND. Dữ liệu bán hàng có đến hôm qua.
+--
+-- Dữ liệu KHÔNG có (câu hỏi cần những thứ này thì không trả lời được bằng các bảng dưới):
+-- - lượt khách, số hoá đơn, thông tin khách hàng (daily_sales chỉ có số sản phẩm bán ra);
+-- - chi phí ngoài tiền nhập nguyên liệu: lương, mặt bằng, điện nước... nên không tính được lợi nhuận;
+-- - lương, chấm công, đánh giá hay doanh số của từng nhân viên;
+-- - dữ liệu bán hàng trước 01/10/2026 và mọi thông tin ngoài công ty.
 
 CREATE TABLE stores (
     id smallint PRIMARY KEY,

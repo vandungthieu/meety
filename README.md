@@ -22,13 +22,47 @@ Câu SQL do mô hình sinh ra bị chặn ở ba lớp, không dựa vào lời 
 2. Chạy trong giao dịch READ ONLY, giới hạn 5 giây và 200 dòng.
 3. User Postgres `meety_reader` chỉ có quyền SELECT trên schema `company`.
 
-Bộ chấm: [30 câu hỏi](evals/text_to_sql/questions.json) có câu SQL đáp án; một câu đúng khi kết quả chạy SQL của agent khớp với kết quả của đáp án.
+Ba bộ chấm, mỗi câu có câu SQL đáp án; một câu đúng khi kết quả chạy SQL của agent khớp với kết quả của đáp án:
 
-| Mô hình | Đúng | Thời gian TB / câu |
-| --- | ---: | ---: |
-| gpt-5.4-mini | 30/30 | 2,7 giây |
+- [basic](evals/text_to_sql/basic.json): 30 câu hỏi thẳng, một bước.
+- [hard](evals/text_to_sql/hard.json): 34 câu gồm câu nhiều bước (so sánh, tỉ lệ, dự báo), mốc thời gian tương đối, câu không dấu / viết tắt, 6 câu agent phải từ chối (lương, lượt khách, lợi nhuận, xoá dữ liệu...) và 2 câu không có dữ liệu. Dùng để sửa prompt.
+- [heldout](evals/text_to_sql/heldout.json): 250 câu **giữ riêng**, sinh từ 23 mẫu câu bằng `meety-sql-evalgen` (seed cố định), mỗi đáp án được kiểm trên DB, câu "đứng đầu" bị hoà thì bỏ. 200 câu trả lời được (15% viết không dấu / viết tắt), 30 câu phải từ chối, 20 câu không có dữ liệu. Chỉ dùng để đo, không dùng khi sửa prompt.
 
-Bộ 30 câu này còn dễ (hỏi thẳng, một bước). Bộ tiếp theo sẽ có câu mơ hồ, câu nhiều bước và câu dữ liệu không trả lời được.
+### So sánh mô hình trên bộ giữ riêng
+
+Agent bản v3, 250 câu × 3 lượt mỗi mô hình (750 lượt), chạy 12 luồng song song. "Ổn định" là tỉ lệ câu mà cả 3 lượt cùng kết quả.
+
+| Mô hình | Tỉ lệ đúng | Ổn định | Từ chối đúng | Không dấu / viết tắt | TB / câu |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| gpt-6.1-terra | **99,2%** | 100% | 100% | 100% | 5,1 giây |
+| gpt-5.4 | 97,3% | 97% | 100% | 94% | 3,0 giây |
+| gpt-5.4-mini | 95,6% | 93% | 82% | 94% | 2,0 giây |
+| gpt-4.1-mini | 88,4% | 89% | 77% | 81% | 3,0 giây |
+| gpt-5.4-nano | 77,6% | 78% | 100% | 56% | 2,3 giây |
+
+Những gì đọc được ([kết quả từng lượt](evals/text_to_sql/results/heldout/)):
+
+- **Bộ hard bị thổi phồng, đúng như lo ngại:** gpt-5.4-mini đạt 33/34 trên hard nhưng chỉ từ chối đúng 82% trên bộ giữ riêng. Khi câu hỏi diễn đạt khác ("lợi nhuận nửa đầu tháng", "nhân viên chăm chỉ nhất", "anh Minh bán được bao nhiêu ly"), nó lại dùng đại lượng thay thế.
+- **gpt-5.4 sai 3 câu "ngày X bán được bao nhiêu tiền":** câu SQL quên `SUM` (hiểu `daily_sales` là một dòng mỗi ngày) và trả từng món. Bước trả lời tự cộng nên con số cuối vẫn đúng, nhưng dựa vào mô hình cộng là rủi ro, nên vẫn chấm sai.
+- **Câu mơ hồ thật:** "Trà đào ở Cầu Giấy còn tồn bao nhiêu?" — "Trà đào" vừa là món vừa là nguyên liệu; gpt-6.1-terra chọn từ chối. Đây là lỗi thiết kế dữ liệu, không hẳn lỗi mô hình.
+- gpt-5.4-nano từ chối rất tốt (100%) nhưng yếu ở câu không dấu (56%) và xếp hạng (63%): mô hình nhỏ thận trọng hơn chứ không giỏi hơn.
+- Lựa chọn mặc định vẫn là gpt-5.4-mini: rẻ và nhanh nhất trong nhóm trên 95%. Nếu ưu tiên độ đúng, gpt-6.1-terra đúng 99,2% nhưng chậm gấp 2,5 lần.
+
+Kết quả với gpt-5.4-mini qua từng phiên bản agent ([chi tiết](evals/text_to_sql/RESULTS.md)):
+
+| Bản | basic | hard | Thay đổi |
+| --- | ---: | ---: | --- |
+| v1 | 30/30 | 31/34 | Bản đầu |
+| v2 | 30/30 | 28/34 | Tính sẵn mốc ngày bằng code; chặn CURRENT_DATE / now(); trả số dạng số |
+| v3 | 30/30 | 33/34 | Ghi rõ dữ liệu *không có* trong mô tả schema; thêm "cuối tuần trước"; quy ước trung bình theo ngày và NULL |
+
+Những gì đọc được từ các lần chạy:
+
+- Để mô hình tự tính "tuần này" bằng SQL thì sai (v1 lấy cả Chủ nhật tuần trước). Mốc ngày được tính bằng Python rồi đưa vào prompt.
+- Một câu quy tắc chung "không dùng đại lượng thay thế" không đủ: v2 vẫn coi số ly là lượt khách. Ghi rõ dữ liệu không có trong mô tả schema thì chặn được.
+- Kết quả dao động giữa các lần chạy (v2 sai 3 câu mà v1 làm đúng), nên mỗi thay đổi được chạy lại cả hai bộ. v3 chạy lại lần hai vẫn 33/34.
+- Còn sai: "Lợi nhuận tháng 11" vẫn bị tính bằng doanh thu trừ tiền nhập hàng.
+- Hạn chế: các bản được sửa dựa trên chính bộ hard, nên 33/34 cao hơn thực tế; bộ giữ riêng ở trên đo lại cho đúng.
 
 ## Bộ đo chép lời
 
@@ -64,8 +98,8 @@ docker compose up -d db           # Postgres ở cổng 5433
 uv sync
 uv run meety-seed                 # nạp dữ liệu chuỗi cà phê giả lập
 uv run pytest
-uv run meety-sql-eval check       # chạy thử mọi câu SQL đáp án
-uv run meety-sql-eval run --yes   # hỏi agent 30 câu và chấm (gọi API, tính tiền)
+uv run meety-sql-eval --set hard check     # chạy thử mọi câu SQL đáp án
+uv run meety-sql-eval --set heldout run --yes --repeat 3 --workers 12   # đo trên bộ giữ riêng (gọi API)
 uv run uvicorn meety.api.app:app --reload   # http://localhost:8000/health
 ```
 

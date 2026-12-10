@@ -20,6 +20,7 @@ dependencies = [
 meety-bench = "meety.bench.cli:main"
 meety-seed = "meety.company.seed:main"
 meety-sql-eval = "meety.agent.eval:main"
+meety-sql-evalgen = "meety.agent.evalgen:main"
 
 [project.optional-dependencies]
 whisper = [
@@ -46,6 +47,10 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# mẫu câu hỏi và câu SQL đáp án là chuỗi dài, cắt dòng khó đọc hơn
+"src/meety/agent/evalgen.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

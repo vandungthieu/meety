@@ -1,20 +1,38 @@
 import json
 import os
+from datetime import date
 
 import psycopg
 import pytest
 
-from meety.agent.eval import load_questions, results_match
+from meety.agent.eval import EVAL_DIR, Question, judge, load_questions, results_match
 from meety.agent.sql import QueryResult, check_sql, run_readonly
-from meety.agent.text_to_sql import GIVE_UP, TextToSQLAgent
+from meety.agent.text_to_sql import GIVE_UP, TextToSQLAgent, date_ranges
 from meety.company.seed import generate, seed
 from meety.config import get_settings
 
-TODAY, QUESTIONS = load_questions()
+TODAY, QUESTIONS = load_questions(EVAL_DIR / "basic.json")
+SETS = {name: load_questions(EVAL_DIR / f"{name}.json")[1] for name in ("basic", "hard")}
 
 
 def qr(columns, rows):
     return QueryResult(columns=columns, rows=rows, truncated=False)
+
+
+def test_date_ranges_match_the_eval_convention():
+    text = date_ranges(date(2026, 12, 15))
+    assert "hôm nay: 2026-12-15 (thứ Ba)" in text
+    assert "tuần này: 2026-12-14 đến 2026-12-15" in text
+    assert "tuần trước: 2026-12-07 đến 2026-12-13" in text
+    assert "cuối tuần trước (thứ Bảy, Chủ nhật): 2026-12-12 đến 2026-12-13" in text
+    assert "tuần trước nữa: 2026-11-30 đến 2026-12-06" in text
+
+
+def test_date_ranges_across_new_year():
+    text = date_ranges(date(2027, 1, 3))  # Chủ nhật
+    assert "tuần này: 2026-12-28 đến 2027-01-03" in text
+    assert "tháng trước: 2026-12-01 đến 2026-12-31" in text
+    assert "năm nay: 2027-01-01 đến 2027-01-03" in text
 
 
 def test_generate_is_deterministic():
@@ -31,11 +49,36 @@ def test_results_match_allows_extra_columns_and_any_row_order():
     assert not results_match(gold, pred, ordered=True)
 
 
-def test_results_match_numbers():
-    assert results_match(qr(["avg"], [(16049903.23,)]), qr(["tb"], [(16049903,)]))
-    assert not results_match(qr(["count"], [(3,)]), qr(["n"], [(4,)]))
-    assert results_match(qr(["d"], [("2026-12-11",)]), qr(["ngay"], [("2026-12-11",)]))
+@pytest.mark.parametrize(
+    ("gold", "pred", "same"),
+    [
+        (16049903.23, 16049903, True),  # làm tròn số trung bình
+        (12.34, 12.3, True),  # làm tròn phần trăm
+        (0.1234, 0.123, True),
+        (3, 4, False),
+        (397388000, 397388001, False),  # tổng tiền phải khớp từng đồng
+        (12.3, 0.123, False),  # phần trăm khác tỉ lệ: cần đáp án riêng trong `accept`
+        ("2026-12-11", "2026-12-11", True),
+        (None, None, True),
+    ],
+)
+def test_results_match_values(gold, pred, same):
+    assert results_match(qr(["a"], [(gold,)]), qr(["b"], [(pred,)])) is same
+
+
+def test_results_match_row_count():
     assert not results_match(qr(["x"], [(1,)]), qr(["x"], [(1,), (2,)]))
+
+
+def test_judge_refuse_and_no_data():
+    refuse = Question(id="r", question="?", expect="refuse")
+    no_data = Question(id="n", question="?", gold_sql="SELECT 1", expect="no_data")
+    assert judge(refuse, None, "unused")
+    assert not judge(refuse, qr(["x"], [(1,)]), "unused")
+    assert judge(no_data, None, "unused")
+    assert judge(no_data, qr(["sum"], [(None,)]), "unused")
+    assert judge(no_data, qr(["sum"], []), "unused")
+    assert not judge(no_data, qr(["sum"], [(5,)]), "unused")
 
 
 class FakeLLM:
@@ -67,10 +110,14 @@ def reader_url():
     return settings.reader_database_url
 
 
-def test_every_gold_sql_returns_rows(reader_url):
-    for q in QUESTIONS:
-        result = run_readonly(reader_url, check_sql(q.gold_sql))
-        assert result.rows, q.id
+@pytest.mark.parametrize("set_name", SETS)
+def test_every_gold_sql_is_valid(reader_url, set_name):
+    for q in SETS[set_name]:
+        for gold in q.golds:
+            result = run_readonly(reader_url, check_sql(gold))
+            has_data = any(v is not None for row in result.rows for v in row)
+            assert has_data == (q.expect == "rows"), q.id
+        assert q.golds or q.expect == "refuse", q.id
 
 
 def test_reader_cannot_write_even_without_guard(reader_url):

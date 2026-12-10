@@ -38,6 +38,15 @@ FORBIDDEN_NODES = (
     exp.Lock,
 )
 FORBIDDEN_FUNCTION_PREFIXES = ("pg_", "lo_", "dblink", "set_config", "current_setting", "txid_")
+CLOCK_NODES = (exp.CurrentDate, exp.CurrentTimestamp, exp.CurrentTime, exp.CurrentDatetime)
+CLOCK_FUNCTIONS = {
+    "now",
+    "localtimestamp",
+    "localtime",
+    "clock_timestamp",
+    "statement_timestamp",
+    "transaction_timestamp",
+}
 
 
 class UnsafeSQL(ValueError):
@@ -71,6 +80,9 @@ def check_sql(query: str) -> str:
         name = (func.name if isinstance(func, exp.Anonymous) else func.sql_name()).lower()
         if name.startswith(FORBIDDEN_FUNCTION_PREFIXES):
             raise UnsafeSQL(f"Không được dùng hàm {name}.")
+        # Ngày "hôm nay" do Meety đưa vào câu hỏi; giờ máy chủ có thể khác (múi giờ, dữ liệu thử).
+        if isinstance(func, CLOCK_NODES) or name in CLOCK_FUNCTIONS:
+            raise UnsafeSQL("Không dùng CURRENT_DATE / now(): hãy viết ngày cụ thể đã cho.")
     return stmt.sql(dialect="postgres")
 
 

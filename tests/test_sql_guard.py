@@ -36,6 +36,9 @@ def test_allows_reads(query):
         ("SELECT * FROM stores FOR UPDATE", "LOCK"),
         ("COPY stores TO '/tmp/x'", "SELECT"),
         ("this is not sql", None),
+        ("SELECT sum(revenue_vnd) FROM daily_sales WHERE sale_date = CURRENT_DATE", "CURRENT_DATE"),
+        ("SELECT * FROM daily_sales WHERE sale_date > now() - INTERVAL '7 days'", "CURRENT_DATE"),
+        ("SELECT CURRENT_TIMESTAMP", "CURRENT_DATE"),
     ],
 )
 def test_blocks_unsafe(query, reason):
