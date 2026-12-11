@@ -1,5 +1,6 @@
 """Giao diện chung cho các nhà cung cấp chép lời (OpenAI, faster-whisper...)."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -16,8 +17,14 @@ class Utterance:
 
 
 class Transcriber(Protocol):
-    """Chép lời một file âm thanh thành các lượt nói."""
+    """Chép lời một file âm thanh thành các lượt nói.
+
+    `speakers`: tên người họp → file mẫu giọng ngắn. Hệ thống nào tách được người nói
+    thì gắn đúng tên; hệ thống khác bỏ qua.
+    """
 
     name: str
 
-    async def transcribe_file(self, path: Path, language: str = "vi") -> list[Utterance]: ...
+    async def transcribe_file(
+        self, path: Path, language: str = "vi", speakers: Mapping[str, Path] | None = None
+    ) -> list[Utterance]: ...

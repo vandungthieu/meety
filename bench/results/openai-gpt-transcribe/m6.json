@@ -1,0 +1,13 @@
+{
+  "system": "openai-gpt-transcribe",
+  "meeting_id": "m6",
+  "utterances": [
+    {
+      "speaker": null,
+      "start_s": 0.0,
+      "end_s": 0.0,
+      "text": "Tết năm nay, mình cần nhập thêm cà phê hạt cho cả ba cửa hàng. Tổng trị tính 120 kg. Hoàn Kiếm đông nhất, em xin 50 kg. Cầu Giấy 30 kg là đủ. Vậy Láng Hạ 40 kg, tổng 120 kg, giá 335 nghìn thì hết 40 triệu 200 nghìn. Nhà cung cấp nói đơn lớn, trên 100 kg được giảm 3%. Cóp, mình hỏi lại xem giảm 3% có áp dụng cho đơn này không. Hạn giao là 20 tháng 1 năm 2027, trước Tết khoảng hai tuần. Em lo là nhà cung cấp có giao kịp trước 20 tháng 1 không, năm ngoái họ giao trễ. Ừ, cái đó cần kiểm lại. Chị sẽ gọi nhà cung cấp xác nhận ngày giao. Kho Hoàn Kiếm chứa được tối đa 60 kg, 50 kg thì vẫn ổn."
+    }
+  ],
+  "elapsed_s": 2.65
+}

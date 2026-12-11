@@ -1,0 +1,13 @@
+{
+  "system": "openai-gpt-transcribe",
+  "meeting_id": "m3",
+  "utterances": [
+    {
+      "speaker": null,
+      "start_s": 0.0,
+      "end_s": 0.0,
+      "text": "Hôm nay bán món mới cho Hoàn Kiếm nhé. Mà tối qua ai xem bóng đá không? Trận đấu căng quá. Em xem, hòa 2-2, tiếc thật. Thôi vào việc, ra Hân đề xuất trà vải đúng không? Dạ, trà vải, bán thử hai tuần ở Hoàn Kiếm, giá 49 nghìn, giống trà sen. OK, cho bán thử hai tuần, bắt đầu từ thứ Hai tuần sau. Vậy có bỏ trà sen khỏi menu không ạ? Trà sen bán chậm. Thưa bỏ đâu, giữ trà sen đến sau Tết rồi tính. Em làm công thức trà vải, thứ bảy này cho mọi người thử. Anh lo nhập vải và siro, khoảng 5 kg vải cho tuần đầu. Có cần làm bảng giá mới không anh? Chưa cần, ghi tạm lên bảng phấn thôi."
+    }
+  ],
+  "elapsed_s": 2.27
+}

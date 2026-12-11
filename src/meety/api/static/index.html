@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meety – trợ lý họp tiếng Việt</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --line: #e3e6ea; --text: #1d2125; --muted: #667085;
+    --accent: #2563eb; --accent-soft: #e8efff; --ok: #12805c; --warn: #b45309; --err: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--card);
+           display: flex; align-items: baseline; gap: 12px; }
+  header h1 { font-size: 18px; margin: 0; }
+  header span { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: 300px 1fr 360px; gap: 16px; padding: 16px 24px;
+         align-items: start; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 14px 16px; margin-bottom: 16px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+       margin: 0 0 10px; }
+  h3 { font-size: 15px; margin: 14px 0 6px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 3px; }
+  input[type=text], input[type=date], textarea { width: 100%; padding: 7px 9px; font: inherit;
+         border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  textarea { resize: vertical; min-height: 60px; }
+  button { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--accent);
+           background: var(--accent); color: #fff; cursor: pointer; margin-top: 10px; }
+  button.ghost { background: #fff; color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .voices { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; }
+  .voices label { display: inline-flex; gap: 4px; color: var(--text); margin: 0; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .status { font-size: 13px; margin-top: 8px; }
+  .status.err { color: var(--err); }
+  ul.list { list-style: none; padding: 0; margin: 0; }
+  ul.list li { padding: 7px 8px; border-radius: 6px; cursor: pointer; }
+  ul.list li:hover { background: var(--bg); }
+  ul.list li.active { background: var(--accent-soft); }
+  ul.list small { display: block; color: var(--muted); }
+  ul.items { padding-left: 18px; margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line);
+           vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  .turn { display: grid; grid-template-columns: 52px 80px 1fr; gap: 8px; padding: 4px 6px;
+          border-radius: 6px; cursor: pointer; }
+  .turn:hover { background: var(--bg); }
+  .turn.playing { background: var(--accent-soft); }
+  .time { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .who { font-weight: 600; font-size: 14px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tabs button { margin: 0; padding: 4px 10px; font-size: 13px; }
+  .answer { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+  .answer.nf { color: var(--warn); }
+  .cite { display: block; margin-top: 6px; font-size: 13px; color: var(--accent); cursor: pointer; }
+  pre { white-space: pre-wrap; font-size: 12px; background: var(--bg); padding: 8px;
+        border-radius: 6px; }
+  audio { width: 100%; margin: 6px 0 4px; }
+  .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Meety</h1>
+  <span>Trợ lý họp tiếng Việt: chép lời, biên bản, trí nhớ giữa các cuộc họp. Dữ liệu là chuỗi cà phê giả.</span>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Tải ghi âm cuộc họp</h2>
+      <form id="upload">
+        <label>File ghi âm (wav, mp3, m4a; tối đa 25 MB)</label>
+        <input type="file" name="file" accept="audio/*" required>
+        <label>Tên cuộc họp</label>
+        <input type="text" name="title" required placeholder="Họp vận hành tuần">
+        <label>Ngày họp</label>
+        <input type="date" name="held_on" required>
+        <label>Người dự họp (có mẫu giọng, tối đa 4)</label>
+        <div class="voices" id="voices"><span class="muted">Chưa có mẫu giọng.</span></div>
+        <button type="submit">Xử lý</button>
+        <div class="status" id="upload-status"></div>
+      </form>
+    </section>
+    <section>
+      <h2>Các cuộc họp</h2>
+      <ul class="list" id="meetings"><li class="muted">Đang tải…</li></ul>
+    </section>
+  </div>
+
+  <div>
+    <section id="detail"><div class="empty">Chọn một cuộc họp để xem biên bản và bản chép lời.</div></section>
+  </div>
+
+  <div>
+    <section>
+      <h2>Hỏi Meety</h2>
+      <div class="tabs">
+        <button type="button" data-mode="ask">Về các cuộc họp</button>
+        <button type="button" data-mode="data" class="ghost">Số liệu kinh doanh</button>
+      </div>
+      <form id="ask">
+        <textarea name="question" id="question" placeholder="Ai nhận kiểm tra máy xay ở Cầu Giấy?"></textarea>
+        <button type="submit">Hỏi</button>
+      </form>
+      <div id="answer"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const mmss = (s) => { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+const vnDate = (iso) => iso.split("-").reverse().join("/");
+const STEPS = {queued: "Đang chờ…", transcribing: "Đang chép lời…", writing: "Đang viết biên bản…",
+               indexing: "Đang lưu vào trí nhớ…", done: "Xong.", error: "Lỗi"};
+const PLACEHOLDER = {ask: "Ai nhận kiểm tra máy xay ở Cầu Giấy?",
+                     data: "Doanh thu tháng 11 của từng cửa hàng là bao nhiêu?"};
+let mode = "ask", current = null, pendingSeek = null;
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.detail || res.statusText);
+  return body;
+}
+
+async function loadVoices() {
+  const names = await api("/voices");
+  if (!names.length) return;
+  $("#voices").innerHTML = names.map((n) =>
+    `<label><input type="checkbox" name="who" value="${esc(n)}"> ${esc(n)}</label>`).join("");
+}
+
+async function loadMeetings() {
+  const list = await api("/meetings");
+  $("#meetings").innerHTML = list.length ? list.map((m) =>
+    `<li data-id="${esc(m.id)}" class="${m.id === current ? "active" : ""}">${esc(m.title)}
+       <small>${vnDate(m.held_on)} · ${m.utterances} lượt nói${m.has_audio ? " · có ghi âm" : ""}</small></li>`).join("")
+    : `<li class="muted">Chưa có cuộc họp nào.</li>`;
+}
+
+function renderMinutes(m) {
+  if (!m) return `<p class="muted">Chưa có biên bản.</p>`;
+  const list = (xs, empty) => xs.length ? `<ul class="items">${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">${empty}</p>`;
+  return `<h3>Kết luận</h3>${list(m.decisions, "Chưa chốt điều gì.")}
+    <h3>Việc cần làm</h3>${m.action_items.length ? `<table><tr><th>Việc</th><th>Người nhận</th><th>Hạn</th></tr>
+      ${m.action_items.map((a) => `<tr><td>${esc(a.task)}</td><td>${esc(a.owner)}</td><td>${esc(a.due || "—")}</td></tr>`).join("")}</table>`
+      : `<p class="muted">Không có.</p>`}
+    <h3>Nội dung đã bàn</h3>${m.topics.map((t) => `<p><b>${esc(t.title)}.</b> ${esc(t.summary)}</p>`).join("")}
+    ${m.to_verify.length ? `<h3>Cần kiểm lại</h3>${list(m.to_verify)}` : ""}`;
+}
+
+async function openMeeting(id, seek) {
+  current = id;
+  const m = await api(`/meetings/${encodeURIComponent(id)}`);
+  $("#detail").innerHTML = `<h2>${esc(m.title)} · ${vnDate(m.held_on)}</h2>
+    ${m.has_audio ? `<audio id="player" controls preload="metadata" src="/meetings/${encodeURIComponent(id)}/audio"></audio>` : `<p class="muted">Cuộc họp này không có ghi âm (nạp từ văn bản).</p>`}
+    ${renderMinutes(m.minutes)}
+    <h3>Bản chép lời</h3>
+    <div id="turns">${m.utterances.map((u) => `<div class="turn" data-start="${u.start_s}" data-end="${u.end_s}">
+      <span class="time">${mmss(u.start_s)}</span><span class="who">${esc(u.speaker)}</span><span>${esc(u.text)}</span></div>`).join("")}</div>`;
+  document.querySelectorAll("#meetings li").forEach((li) => li.classList.toggle("active", li.dataset.id === id));
+  const player = $("#player");
+  if (player) player.addEventListener("timeupdate", () => highlight(player.currentTime));
+  if (seek != null) jump(seek);
+}
+
+function highlight(t) {
+  document.querySelectorAll(".turn").forEach((el) =>
+    el.classList.toggle("playing", t >= +el.dataset.start && t < +el.dataset.end));
+}
+
+function jump(seconds) {
+  const player = $("#player");
+  highlight(seconds + 0.01);
+  const el = [...document.querySelectorAll(".turn")].find((e) => seconds < +e.dataset.end);
+  if (el) el.scrollIntoView({block: "center", behavior: "smooth"});
+  if (player) { player.currentTime = seconds; player.play().catch(() => {}); }
+}
+
+$("#meetings").addEventListener("click", (e) => {
+  const li = e.target.closest("li[data-id]");
+  if (li) openMeeting(li.dataset.id);
+});
+$("#detail").addEventListener("click", (e) => {
+  const turn = e.target.closest(".turn");
+  if (turn) jump(+turn.dataset.start);
+});
+
+$("#upload").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = new FormData(e.target);
+  const who = form.getAll("who");
+  form.delete("who");
+  form.set("participants", who.join(","));
+  const status = $("#upload-status"), button = e.target.querySelector("button");
+  status.className = "status"; status.textContent = "Đang tải lên…"; button.disabled = true;
+  try {
+    const job = await api("/meetings", {method: "POST", body: form});
+    let state = job;
+    while (!["done", "error"].includes(state.status)) {
+      status.textContent = STEPS[state.status] || state.status;
+      await new Promise((r) => setTimeout(r, 1500));
+      state = await api(`/jobs/${job.id}`);
+    }
+    if (state.status === "error") throw new Error(state.error);
+    status.textContent = STEPS.done;
+    await loadMeetings();
+    await openMeeting(state.meeting_id);
+  } catch (err) {
+    status.className = "status err"; status.textContent = "Lỗi: " + err.message;
+  } finally { button.disabled = false; }
+});
+
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("ghost", x !== b));
+  $("#question").placeholder = PLACEHOLDER[mode];
+  $("#answer").innerHTML = "";
+}));
+
+$("#ask").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const question = $("#question").value.trim();
+  if (!question) return;
+  const out = $("#answer"), button = e.target.querySelector("button");
+  out.innerHTML = `<div class="answer muted">Đang tìm…</div>`; button.disabled = true;
+  try {
+    const a = await api(`/${mode}`, {method: "POST", headers: {"Content-Type": "application/json"},
+                                     body: JSON.stringify({question})});
+    if (mode === "ask") {
+      out.innerHTML = `<div class="answer ${a.found ? "" : "nf"}">${esc(a.answer)}
+        ${a.citations.map((c) => `<a class="cite" data-id="${esc(c.meeting_id)}" data-start="${c.start_s}">▶ ${esc(c.label)}</a>`).join("")}</div>`;
+    } else {
+      const table = a.columns.length ? `<table><tr>${a.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>
+        ${a.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>` : "";
+      out.innerHTML = `<div class="answer">${esc(a.answer)}</div>${table}
+        ${a.sql ? `<details><summary class="muted">Câu SQL</summary><pre>${esc(a.sql)}</pre></details>` : ""}`;
+    }
+  } catch (err) {
+    out.innerHTML = `<div class="answer nf">Lỗi: ${esc(err.message)}</div>`;
+  } finally { button.disabled = false; }
+});
+
+$("#answer").addEventListener("click", (e) => {
+  const c = e.target.closest(".cite");
+  if (c) openMeeting(c.dataset.id, +c.dataset.start);
+});
+
+$("input[name=held_on]").valueAsDate = new Date();
+loadVoices();
+loadMeetings().catch((err) => { $("#meetings").innerHTML = `<li class="muted">Lỗi: ${esc(err.message)}</li>`; });
+</script>
+</body>
+</html>

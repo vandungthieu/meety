@@ -7,6 +7,7 @@ Ba cách tìm (để so trong bộ chấm):
 """
 
 import hashlib
+import json
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -50,6 +51,8 @@ CREATE TABLE IF NOT EXISTS bot.chunks (
     tsv tsvector NOT NULL
 );
 CREATE INDEX IF NOT EXISTS chunks_tsv ON bot.chunks USING gin (tsv);
+ALTER TABLE bot.meetings ADD COLUMN IF NOT EXISTS minutes jsonb;
+ALTER TABLE bot.meetings ADD COLUMN IF NOT EXISTS audio_path text;
 """
 
 
@@ -165,7 +168,8 @@ class MemoryStore:
         with psycopg.connect(self.conninfo) as conn:
             conn.execute("DELETE FROM bot.meetings WHERE id = %s", (meeting_id,))
             conn.execute(
-                "INSERT INTO bot.meetings VALUES (%s, %s, %s)", (meeting_id, title, held_on)
+                "INSERT INTO bot.meetings (id, title, held_on) VALUES (%s, %s, %s)",
+                (meeting_id, title, held_on),
             )
             with conn.cursor() as cur:
                 cur.executemany(
@@ -239,3 +243,45 @@ class MemoryStore:
             r = rows[chunk_id]
             hits.append(Hit(r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], 1.0 / rank))
         return hits
+
+    def save_minutes(self, meeting_id: str, minutes: dict, audio_path: str | None = None) -> None:
+        with psycopg.connect(self.conninfo) as conn:
+            conn.execute(
+                "UPDATE bot.meetings SET minutes = %s::jsonb, audio_path = %s WHERE id = %s",
+                (json.dumps(minutes, ensure_ascii=False), audio_path, meeting_id),
+            )
+
+    def list_meetings(self) -> list[dict]:
+        """Các cuộc họp đã lưu, mới nhất trước."""
+        with psycopg.connect(self.conninfo) as conn:
+            rows = conn.execute(
+                "SELECT m.id, m.title, m.held_on, m.minutes IS NOT NULL, "
+                "m.audio_path IS NOT NULL, count(u.idx) FROM bot.meetings m "
+                "LEFT JOIN bot.utterances u ON u.meeting_id = m.id "
+                "GROUP BY m.id ORDER BY m.held_on DESC, m.id"
+            ).fetchall()
+        return [
+            {"id": r[0], "title": r[1], "held_on": r[2], "has_minutes": r[3], "has_audio": r[4],
+             "utterances": r[5]}
+            for r in rows
+        ]  # fmt: skip
+
+    def get_meeting(self, meeting_id: str) -> dict | None:
+        """Một cuộc họp kèm các lượt nói và biên bản (nếu có)."""
+        with psycopg.connect(self.conninfo) as conn:
+            row = conn.execute(
+                "SELECT id, title, held_on, minutes, audio_path FROM bot.meetings WHERE id = %s",
+                (meeting_id,),
+            ).fetchone()
+            if row is None:
+                return None
+            lines = conn.execute(
+                "SELECT speaker, start_s, end_s, text FROM bot.utterances "
+                "WHERE meeting_id = %s ORDER BY idx",
+                (meeting_id,),
+            ).fetchall()
+        return {
+            "id": row[0], "title": row[1], "held_on": row[2], "minutes": row[3],
+            "audio_path": row[4],
+            "utterances": [Utterance(*line) for line in lines],
+        }  # fmt: skip

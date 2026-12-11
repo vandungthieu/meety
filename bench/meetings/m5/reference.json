@@ -1,0 +1,56 @@
+{
+  "meeting_id": "m5",
+  "duration_s": 37.75,
+  "language": "vi",
+  "utterances": [
+    {
+      "speaker": "Lan",
+      "start_s": 0.0,
+      "end_s": 4.7,
+      "text": "Hôm nay chỉ nghĩ ý tưởng cho Tết thôi, chưa chốt gì nhé."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 5.1,
+      "end_s": 11.9,
+      "text": "Em nghĩ làm hộp quà Tết, cà phê hạt kèm bánh, giá tầm 350.000."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 12.3,
+      "end_s": 16.45,
+      "text": "Hay trang trí quán theo chủ đề hoa đào?"
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 16.85,
+      "end_s": 21.8,
+      "text": "Mình có thể làm đồ uống phiên bản Tết, kiểu cà phê muối quế."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 22.2,
+      "end_s": 28.7,
+      "text": "Ý nào cũng hay. Tuần sau mỗi người gửi chị chi phí dự kiến cho ý của mình rồi họp chốt."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 29.1,
+      "end_s": 32.6,
+      "text": "Hộp quà thì em cần hỏi nhà in trước."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 33.0,
+      "end_s": 37.35,
+      "text": "Ừ, chưa quyết gì cả, tuần sau họp tiếp."
+    }
+  ],
+  "numbers": [
+    "350.000"
+  ],
+  "decisions": [],
+  "action_items": [
+    "['Mọi người', 'mỗi người', 'tất cả', 'Phương, Nam, Minh', 'Phương, Nam và Minh']: mỗi người gửi chi phí dự kiến"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "system": "openai-gpt-transcribe",
+  "meeting_id": "m4",
+  "utterances": [
+    {
+      "speaker": null,
+      "start_s": 0.0,
+      "end_s": 0.0,
+      "text": "Thứ hai khất vắng, chị định đóng cửa sớm lúc 21 giờ, thay vì 22 giờ. Em đồng ý, tối thứ hai sau 21 giờ gần như không có khách. Vậy tạm chốt thứ hai đóng cửa 21 giờ. Nhân chị ơi, thứ hai nào cũng có nhóm sinh viên học bài đến 22 giờ, họ gọi nhiều đồ lắm. À đúng, nhóm đó mỗi tối gọi tầm 600 nghìn. Vậy thôi, giữ nguyên 22 giờ, không đổi giờ nữa. Chị ơi, máy pha espresso hỏng van hơi từ hôm qua, thợ báo giá sửa 3,5 triệu. Mua máy mới bao nhiêu? Khoảng 45 triệu ạ. Sửa đi, 3,5 triệu được, mình gọi thợ đến sửa ngày mai nhé. Dạ, mai em gọi. Trong lúc chờ thì pha bằng máy nhỏ, em sẽ báo khách là espresso có thể chậm."
+    }
+  ],
+  "elapsed_s": 2.37
+}

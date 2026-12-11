@@ -1,0 +1,175 @@
+{
+  "system": "openai-gpt-4o-transcribe-diarize",
+  "meeting_id": "m2",
+  "utterances": [
+    {
+      "speaker": "Lan",
+      "start_s": 0.0,
+      "end_s": 2.55,
+      "text": "Họp nhanh về danh thu tháng mười một nhé!"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 3.1499999999999995,
+      "end_s": 7.8999999999999995,
+      "text": "Lãm hạ được ba trăm chín mươi bảy triệu, vượt chỉ tiêu ba trăm tám mươi triệu."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 8.950000000000001,
+      "end_s": 12.750000000000002,
+      "text": "Hoàn kiếm được bốn trăm chín mươi bảy phẩy năm triệu,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 13.400000000000002,
+      "end_s": 15.3,
+      "text": "chỉ tiêu bốn trăm tám mươi triệu,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 15.8,
+      "end_s": 16.3,
+      "text": "cúng vượt."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 16.8,
+      "end_s": 18.3,
+      "text": "Cầu giấy thì chưa đạt,"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 18.7,
+      "end_s": 20.7,
+      "text": "được ba trăm hai mươi mốt phẩy tám triệu,"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 21.15,
+      "end_s": 22.299999999999997,
+      "text": "thiếu khoảng hai mươi triệu."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 23.749999999999996,
+      "end_s": 26.999999999999996,
+      "text": "Chị tính là thiếu mười tám bảy hai triệu chứ nhỉ?"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 27.412,
+      "end_s": 29.362,
+      "text": "Chị tiêu ba trăm bốn mươi triệu mà."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 30.112,
+      "end_s": 31.112,
+      "text": "À, đúng rồi chị,"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 31.561999999999998,
+      "end_s": 32.961999999999996,
+      "text": "thiếu mười tám bảy hai triệu."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 33.662,
+      "end_s": 36.812,
+      "text": "Tháng mười hai cầu giấy cần đẩy lên,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 37.512,
+      "end_s": 38.611999999999995,
+      "text": "em có ý gì không?"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 39.211999999999996,
+      "end_s": 42.562,
+      "text": "Em muốn chạy khuyến mãi, mua hai tặng một bánh mì que,"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 43.111999999999995,
+      "end_s": 46.512,
+      "text": "từ mười lăm tháng mười hai đến hết ba mươi mốt tháng mười hai."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 47.611999999999995,
+      "end_s": 51.462,
+      "text": "Hãy giảm mười phần trăm cả hóa đơn cho sinh viên."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 52.084,
+      "end_s": 55.184000000000005,
+      "text": "Giảm mười phần trăm thì mất nhiều quá,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 55.684000000000005,
+      "end_s": 62.48400000000001,
+      "text": "làm mua hai tặng một bánh mì que như Phương nói, từ mười lăm tháng mười hai đến ba mươi mốt tháng mười hai."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 63.684000000000005,
+      "end_s": 65.284,
+      "text": "Vâng, em im poster,"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 65.834,
+      "end_s": 66.634,
+      "text": "thứ sáu này xong."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 67.884,
+      "end_s": 74.934,
+      "text": "Láng hạ vật chỉ tiêu thì thưởng cả đội hai triệu nhé, chị sẽ gửi danh sách nhân viên cho kế toán."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 75.644,
+      "end_s": 78.544,
+      "text": "Còn hoàn kiếm, phần thứ ba tháng mười một,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 78.994,
+      "end_s": 80.444,
+      "text": "doanh thu thấp bất thường."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 81.144,
+      "end_s": 83.244,
+      "text": "Em nghi do mất điện hai buổi tối,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 83.84400000000001,
+      "end_s": 84.694,
+      "text": "nhưng chưa chắc."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 85.194,
+      "end_s": 88.744,
+      "text": "Nam kiểm tra lại sổ điện rồi báo chị nhé."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 89.34400000000001,
+      "end_s": 89.794,
+      "text": "Dạ."
+    }
+  ],
+  "elapsed_s": 30.02
+}

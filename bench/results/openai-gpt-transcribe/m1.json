@@ -1,0 +1,13 @@
+{
+  "system": "openai-gpt-transcribe",
+  "meeting_id": "m1",
+  "utterances": [
+    {
+      "speaker": null,
+      "start_s": 0.0,
+      "end_s": 0.0,
+      "text": "Bắt đầu họp tuần nhé. Hôm nay có ba việc: cà phê hạt ở cầu Giấy, người làm cuối tuần ở Hoàn Kiếm, và giá Cold Brew. Cầu Giấy còn 8,5 kg cà phê hạt thôi, chắc dùng được ba ngày nữa. Em đề xuất đặt luôn 50 kg. 50 kg nhiều quá, kho cầu Giấy nhỏ, để lâu hạt mất mùi. Đặt 40 kg thôi. Bên nhà cung cấp vừa báo giá mới là 335 nghìn một kg, tăng 5 nghìn so với tháng trước. Vâng, vậy em đặt 40 kg, giá 335 nghìn, em gửi đơn trước thứ Năm. OK, chốt 40 kg. Hoàn Kiếm cuối tuần đông quá, em xin thêm một bạn part-time làm thứ Bảy, Chủ nhật. Cái này để chị xem lại chi phí, tháng sau tính, giờ chưa quyết. Dạ. Giá Cold Brew đang 55 nghìn, nhiều quán xung quanh bán 60 nghìn rồi, mọi người thấy lên 59 nghìn được không? Em thấy được, khách quen chắc không phản ứng gì. Nhưng tăng ngay trước Tết thì hơi kỳ, hay áp dụng từ 1 tháng 1 năm 2027. Hợp lý, chốt Cold Brew 59 nghìn từ ngày 1 tháng 1 năm 2027, chị sẽ cập nhật menu và máy tính tiền. À, máy xay ở cầu Giấy dạo này kêu to, chắc phải có người kiểm tra. Ừ, ai đó kiểm tra giúp nhé, tuần này. Hết rồi, cảm ơn mọi người."
+    }
+  ],
+  "elapsed_s": 4.02
+}

@@ -1,0 +1,187 @@
+{
+  "system": "openai-gpt-4o-transcribe-diarize",
+  "meeting_id": "m4",
+  "utterances": [
+    {
+      "speaker": "Thu Hà",
+      "start_s": 0.052,
+      "end_s": 1.4520000000000002,
+      "text": "Thứ hai khất vắng,"
+    },
+    {
+      "speaker": "Thu Hà",
+      "start_s": 1.9020000000000004,
+      "end_s": 3.2520000000000002,
+      "text": "chị định đóng cửa sớm,"
+    },
+    {
+      "speaker": "Thu Hà",
+      "start_s": 3.5020000000000002,
+      "end_s": 4.702,
+      "text": "lúc hai mươi mốt giờ,"
+    },
+    {
+      "speaker": "Thu Hà",
+      "start_s": 5.152,
+      "end_s": 6.402,
+      "text": "thay vì hai mươi hai giờ."
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 7.452000000000001,
+      "end_s": 8.052000000000001,
+      "text": "Em đồng ý,"
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 8.502,
+      "end_s": 9.152000000000001,
+      "text": "tôi thứ hai,"
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 9.452000000000002,
+      "end_s": 10.352000000000002,
+      "text": "sau hai mươi mốt giờ,"
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 10.802000000000001,
+      "end_s": 11.752,
+      "text": "gần như không có khách."
+    },
+    {
+      "speaker": "Thu Hà",
+      "start_s": 12.252,
+      "end_s": 14.352,
+      "text": "Vậy tạp chốt thứ hai,"
+    },
+    {
+      "speaker": "Thu Hà",
+      "start_s": 14.752,
+      "end_s": 16.552,
+      "text": "đóng cửa hai mươi mốt giờ."
+    },
+    {
+      "speaker": "Thu Hà",
+      "start_s": 17.252,
+      "end_s": 18.102,
+      "text": "Nhưng chị ơi,"
+    },
+    {
+      "speaker": "Thu Hà",
+      "start_s": 18.452,
+      "end_s": 21.652,
+      "text": "thứ hai nào cũng có nhóm sinh viên học bài đến hai mươi hai giờ,"
+    },
+    {
+      "speaker": "Thu Hà",
+      "start_s": 22.152,
+      "end_s": 23.252000000000002,
+      "text": "họ gọi nhiều đồ lắm!"
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 24.052000000000003,
+      "end_s": 24.602000000000004,
+      "text": "À, đúng."
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 25.308,
+      "end_s": 27.958,
+      "text": "Nhóm đó mỗi tối gọi tầm sáu trăm nghìn."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 28.608,
+      "end_s": 29.208,
+      "text": "Vậy thôi,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 29.808,
+      "end_s": 31.258,
+      "text": "giữ nguyên hai mươi hai giờ,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 31.808,
+      "end_s": 32.658,
+      "text": "không đổi giờ nữa."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 33.758,
+      "end_s": 34.258,
+      "text": "Chị ơi,"
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 34.708,
+      "end_s": 37.258,
+      "text": "máy pha espresso hỏng van hơi từ hôm qua."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 37.908,
+      "end_s": 39.708,
+      "text": "Thợ báo giá sửa ba phẩy năm triệu."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 40.758,
+      "end_s": 41.80800000000001,
+      "text": "Mua máy mới,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 42.158,
+      "end_s": 42.708000000000006,
+      "text": "bao nhiêu?"
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 43.358000000000004,
+      "end_s": 44.908,
+      "text": "Khoảng bốn mươi lăm triệu ạ."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 45.708000000000006,
+      "end_s": 46.25800000000001,
+      "text": "Sửa đi,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 46.858000000000004,
+      "end_s": 48.00800000000001,
+      "text": "ba phẩy năm triệu được."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 48.608000000000004,
+      "end_s": 50.50800000000001,
+      "text": "Mình gọi thợ đến sửa ngày mai nhé."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 51.156,
+      "end_s": 52.955999999999996,
+      "text": "Dạ, mai em gọi."
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 53.856,
+      "end_s": 56.606,
+      "text": "Trong lúc chờ thì pha bằng máy nhỏ,"
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 57.106,
+      "end_s": 60.306,
+      "text": "em sẽ báo khách là espresso có thể chấp."
+    }
+  ],
+  "elapsed_s": 20.64
+}

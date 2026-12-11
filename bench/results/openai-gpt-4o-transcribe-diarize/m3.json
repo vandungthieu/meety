@@ -1,0 +1,139 @@
+{
+  "system": "openai-gpt-4o-transcribe-diarize",
+  "meeting_id": "m3",
+  "utterances": [
+    {
+      "speaker": "Nam",
+      "start_s": 0.0,
+      "end_s": 2.45,
+      "text": "Hôm nay bạn món mới cho hoàn kiếm nhé."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 3.05,
+      "end_s": 3.8,
+      "text": "Mà tối qua,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 4.05,
+      "end_s": 5.05,
+      "text": "ai xem bóng đá không,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 5.5,
+      "end_s": 6.4,
+      "text": "trận đấu căng quá."
+    },
+    {
+      "speaker": "Trường",
+      "start_s": 7.2,
+      "end_s": 8.9,
+      "text": "Em xem hòa hai hai,"
+    },
+    {
+      "speaker": "Trường",
+      "start_s": 9.3,
+      "end_s": 9.700000000000001,
+      "text": "tiếc thật."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 10.4,
+      "end_s": 11.200000000000001,
+      "text": "Thôi vào việc,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 11.65,
+      "end_s": 13.55,
+      "text": "Gia Hân để suất trà vải đúng không?"
+    },
+    {
+      "speaker": "Gia Hân",
+      "start_s": 14.15,
+      "end_s": 20.3,
+      "text": "Dạ, trà vải bán thử hai tuần ở Hoàn Kiếm, giá bốn mươi chín nghìn, giống trà sen."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 21.0,
+      "end_s": 21.35,
+      "text": "Ô kê,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 22.25,
+      "end_s": 23.7,
+      "text": "cho bán thử hai tuần."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 24.276,
+      "end_s": 26.776,
+      "text": "Bắt đầu từ thứ hai tuần sau."
+    },
+    {
+      "speaker": "Trường",
+      "start_s": 27.476,
+      "end_s": 30.276,
+      "text": "Vậy có bò trà sen khỏi menu không ạ?"
+    },
+    {
+      "speaker": "Trường",
+      "start_s": 30.875999999999998,
+      "end_s": 31.926,
+      "text": "Trà sen bán chậm."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 32.426,
+      "end_s": 33.176,
+      "text": "Chưa bỏ đâu,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 33.726,
+      "end_s": 35.876000000000005,
+      "text": "giữ trà sen đến sau Tết rồi tính."
+    },
+    {
+      "speaker": "Gia Hân",
+      "start_s": 36.826,
+      "end_s": 38.726,
+      "text": "Em làm công thức trà vải,"
+    },
+    {
+      "speaker": "Gia Hân",
+      "start_s": 39.176,
+      "end_s": 40.776,
+      "text": "thứ bảy này cho mọi người thử."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 41.476,
+      "end_s": 43.776,
+      "text": "Anh lo nhấp vải và si rô,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 44.276,
+      "end_s": 47.026,
+      "text": "khoảng năm ki lô gam vải cho tuần đầu."
+    },
+    {
+      "speaker": "Trường",
+      "start_s": 47.876000000000005,
+      "end_s": 49.776,
+      "text": "Có cần làm bảng giá mới không anh?"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 50.676,
+      "end_s": 53.626000000000005,
+      "text": "Chưa cần, ghi tạm lên bàn phấn thôi."
+    }
+  ],
+  "elapsed_s": 19.41
+}

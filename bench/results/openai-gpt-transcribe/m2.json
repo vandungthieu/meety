@@ -1,0 +1,13 @@
+{
+  "system": "openai-gpt-transcribe",
+  "meeting_id": "m2",
+  "utterances": [
+    {
+      "speaker": null,
+      "start_s": 0.0,
+      "end_s": 0.0,
+      "text": "Họp nhanh về doanh thu tháng 11 nhé. Láng Hạ được 397 triệu, vượt chỉ tiêu 380 triệu. Hoàn Kiếm được 497,5 triệu, chỉ tiêu 480 triệu, cũng vượt. Cầu Giấy thì chưa đạt, được 321,8 triệu, thiếu khoảng 20 triệu. Trị Tính là thiếu 18,2 triệu chứ nhỉ, chỉ tiêu 340 triệu mà. À đúng rồi chị, thiếu 18,2 triệu. Tháng 12, Cầu Giấy cần đẩy lên. Em có ý gì không? Em muốn chạy khuyến mãi, mua hai tặng một bánh mì que, từ 15 tháng 12 đến hết 31 tháng 12. Hay giảm 10% cả hóa đơn cho sinh viên. Giảm 10% thì mất nhiều quá, làm mua hai tặng một bánh mì que như Phương nói, từ 15 tháng 12 đến 31 tháng 12. Vâng, em imposter, thứ sáu này xong. Láng Hạ vượt chỉ tiêu thì thưởng cả đội 2 triệu nhé. Chị sẽ gửi danh sách nhân viên cho kế toán. Còn Hoàn Kiếm tuần thứ ba tháng 11 doanh thu thấp bất thường, em nghi do mất điện hai buổi tối, nhưng chưa chắc. Nam kiểm tra lại sổ điện rồi báo chị nhé. Dạ."
+    }
+  ],
+  "elapsed_s": 3.15
+}

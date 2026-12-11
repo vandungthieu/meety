@@ -5,6 +5,7 @@ Cần cài thêm: `uv sync --extra whisper`. Lần chạy đầu tải model v�
 """
 
 import asyncio
+from collections.abc import Mapping
 from pathlib import Path
 
 from meety.asr.base import Utterance
@@ -30,5 +31,8 @@ class FasterWhisperTranscriber:
             for s in segments
         ]
 
-    async def transcribe_file(self, path: Path, language: str = "vi") -> list[Utterance]:
+    async def transcribe_file(
+        self, path: Path, language: str = "vi", speakers: Mapping[str, Path] | None = None
+    ) -> list[Utterance]:
+        # faster-whisper không tách người nói: bỏ qua mẫu giọng
         return await asyncio.to_thread(self._run, path, language)

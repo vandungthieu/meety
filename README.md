@@ -2,7 +2,7 @@
 
 Trợ lý AI dự họp Google Meet cho tiếng Việt: chép lời, trả lời bằng dữ liệu, biên bản có số liệu đúng.
 
-> **Trạng thái:** đã có agent trả lời bằng dữ liệu (Text-to-SQL), biên bản từ bản chép lời, trí nhớ giữa các cuộc họp có trích dẫn đúng giây, và khung bộ đo chép lời. Bot vào Meet và giọng nói chưa làm.
+> **Trạng thái:** chạy được trọn luồng từ file ghi âm: chép lời có tách người nói → biên bản → trí nhớ giữa các cuộc họp có trích dẫn đúng giây, cùng agent trả lời bằng dữ liệu (Text-to-SQL) và trang demo. Bot tự vào Meet và trả lời bằng giọng nói chưa làm.
 
 ## Meety sẽ làm gì
 
@@ -124,9 +124,61 @@ uv run meety-memory-eval retrieval --yes   # so ba cách tìm
 uv run meety-memory-eval run --yes         # hỏi agent và chấm
 ```
 
-## Bộ đo chép lời
+## Từ ghi âm đến biên bản (luồng đầu-cuối)
 
-Meety đi kèm một bộ đo công khai trên các cuộc họp tiếng Việt có đáp án: tỉ lệ lỗi từ (WER), tỉ lệ số liệu chép đúng, gắn đúng người nói, độ trễ và chi phí, so với faster-whisper và gpt-4o-transcribe. Kết quả sẽ được đặt ở đây khi có.
+Tải một file ghi âm lên, Meety chạy cả luồng ([pipeline.py](src/meety/pipeline.py)):
+
+1. **Chép lời có tách người nói** (`gpt-4o-transcribe-diarize`). Mỗi người có một mẫu giọng ngắn (2–10 giây, tối đa 4 người mỗi cuộc họp), nên lượt nói được gắn đúng tên chứ không phải "A", "B". Biên bản cần tên để biết ai nhận việc.
+2. **Gộp lượt nói**: bộ chép lời cắt theo khoảng lặng, một câu dài thành nhiều đoạn; các đoạn liền nhau của cùng một người được gộp lại.
+3. **Sửa tên riêng** ([glossary.py](src/meety/glossary.py)): "lãng hạ" → "Láng Hạ", "hoàng kiếm" → "Hoàn Kiếm", theo danh sách cửa hàng và món trong dữ liệu công ty. So sau khi bỏ dấu; tên người không đưa vào vì "Gia Hân" bỏ dấu trùng "gia hạn".
+4. **Viết biên bản** và **lưu vào trí nhớ** (như hai phần trên).
+
+### Ghi âm giả để đo
+
+Chưa có ghi âm cuộc họp thật, nên 6 cuộc họp viết tay của phần biên bản được đọc thành giọng bằng `gpt-4o-mini-tts` ([synth.py](src/meety/bench/synth.py)): mỗi người một giọng cố định, các câu ghép nối nên biết chính xác giây bắt đầu, kết thúc và người nói của từng câu. Tổng 6,9 phút âm thanh, 78 câu.
+
+Câu đưa cho giọng máy đã được viết số thành chữ ([spoken.py](src/meety/spoken.py): "20/01/2027" → "hai mươi tháng một năm hai nghìn không trăm hai mươi bảy"), vì giọng máy đọc sai ngày tháng. Giọng máy sạch, không ồn, không ai nói chồng: kết quả trên bộ này **tốt hơn họp thật**, chỉ dùng để kiểm luồng chạy đúng và so các cách làm với nhau.
+
+### Kết quả chép lời
+
+| Hệ thống | WER | Số liệu đúng | Người nói đúng | Thời gian / độ dài ghi âm |
+| --- | ---: | ---: | ---: | ---: |
+| gpt-transcribe | 1,8% | 100% | không tách người nói | 0,04 |
+| gpt-4o-transcribe-diarize (có mẫu giọng) | 5,9% | 95,5% | 93,5% | 0,34 |
+
+- Mô hình chép lời viết số lúc bằng chữ số, lúc bằng chữ ("một trăm hai mươi ki lô gam"). Lần chấm đầu cho WER 32,8% và số liệu đúng 0% vì bộ chấm chỉ so chữ số. Giờ cả đáp án và bản chép được đổi về cách đọc trước khi so, nên "335.000" và "ba trăm ba mươi lăm nghìn" là một.
+- Bản tách người nói chép kém hơn: sai số ("18,2 triệu" → "mười tám bảy hai triệu", "8,5" → "87 năm"), mất tên riêng ("Minh hỏi lại" → "Mình hỏi lại", "Láng Hạ" mất hẳn ở một câu).
+
+### Kết quả cả luồng
+
+Chấm bằng đúng đáp án của phần biên bản và trí nhớ, trên bản chép lời từ ghi âm thay cho bản viết tay (gpt-6-luna, 1 lượt; [kết quả](evals/e2e/results/gpt-6-luna.json)). Trích dẫn được chấm theo giây.
+
+| | Từ văn bản viết tay | Từ ghi âm |
+| --- | ---: | ---: |
+| Biên bản: kết luận bắt được | 95% | 92% |
+| Biên bản: dính bẫy / bịa kết luận | 0 / 0 | 0 / 0 |
+| Biên bản: việc cần làm / đúng người | 100% / 100% | 92% / 100% |
+| Biên bản: giữ số / số bịa | 100% / 0 | 91% / 2 |
+| Trí nhớ: trả lời đúng | 98% | 95% |
+| Trí nhớ: trích dẫn đúng / nói "không có" đúng | 98% / 100% | 100% / 100% |
+
+- Cả 2 "số bịa" và câu trả lời sai duy nhất đều do chép lời sai số (18,72 triệu, 87 kg). Biên bản tự ghi cả hai số vào mục "Cần kiểm lại" vì không khớp với các số khác trong họp.
+- Việc cần làm bị sót là "Minh hỏi lại giảm 3%": chép lời nghe thành "Mình", nên không còn ai nhận việc.
+- Lần chạy đầu chỉ được 76% câu trả lời đúng. Ba sửa đổi đưa lên 95%: bộ chấm so cả cách đọc số ("31 tháng 12" = "31/12"), prompt dặn viết lại số bằng chữ số, và bước sửa tên riêng.
+
+### Trang demo
+
+`uv run uvicorn meety.api.app:app` rồi mở http://127.0.0.1:8000: tải ghi âm lên và theo dõi tiến độ, xem biên bản và bản chép lời (bấm câu nào thì phát ghi âm từ câu đó), hỏi về các cuộc họp (bấm trích dẫn thì nhảy tới đúng giây), hỏi số liệu kinh doanh (kèm bảng kết quả và câu SQL).
+
+```bash
+uv run meety-synth --yes                               # đọc 6 cuộc họp thành giọng (~4.600 ký tự)
+uv run meety-bench transcribe --system openai --yes    # chép lời có tách người nói
+uv run meety-bench score --detail --write bench/RESULTS.md
+uv run meety-e2e run --yes                             # biên bản + trí nhớ từ bản chép lời, chấm
+uv run meety-process cuoc_hop.wav --title "Họp tuần" --date 2026-12-14 --speakers Lan Minh --yes
+```
+
+`gpt-4o-transcribe-diarize` và `gpt-4o-mini-tts` đã được OpenAI báo ngừng (26/02/2027 và 06/01/2027); khi có mô hình thay thế tách được người nói thì đổi `MEETY_ASR_MODEL` và chạy lại bộ đo.
 
 ## Công nghệ dự kiến
 
@@ -142,9 +194,13 @@ src/meety/
   minutes/  biên bản sau họp và bộ chấm
   company/  schema và dữ liệu chuỗi cà phê giả lập
   memory/   trí nhớ cuộc họp: lưu, tìm kết hợp, trả lời có trích dẫn, bộ chấm
-  api/      FastAPI, Telegram
-  bench/    chỉ số chấm chép lời (WER, số liệu đúng)
-bench/      dữ liệu và kết quả bộ đo chép lời
+  api/      FastAPI và trang demo
+  bench/    chỉ số chấm chép lời (WER, số liệu đúng), tạo ghi âm giả
+  pipeline.py  luồng ghi âm → chép lời → biên bản → trí nhớ
+  glossary.py  sửa tên riêng chép sai dấu
+  spoken.py    đổi số sang cách đọc tiếng Việt
+  e2e.py       chấm cả luồng từ ghi âm
+bench/      dữ liệu và kết quả bộ đo chép lời (ghi âm không vào git)
 evals/      bộ chấm Text-to-SQL, biên bản, trí nhớ; kết quả từng lượt
 tests/
 ```
@@ -158,15 +214,15 @@ cp .env.example .env              # điền MEETY_OPENAI_API_KEY
 docker compose up -d db           # Postgres ở cổng 5433
 uv sync
 uv run meety-seed                 # nạp dữ liệu chuỗi cà phê giả lập
-uv run pytest
+uv run pytest                     # test dùng database riêng meety_test
 uv run meety-sql-eval --set hard check     # chạy thử mọi câu SQL đáp án
 uv run meety-sql-eval --set heldout2 run --yes --workers 12   # đo trên bộ giữ riêng (gọi API, ~1.900 token / câu)
-uv run uvicorn meety.api.app:app --reload   # http://localhost:8000/health
+MEETY_TODAY=2026-12-15 uv run uvicorn meety.api.app:app   # trang demo ở http://127.0.0.1:8000
 ```
 
 ## Dữ liệu
 
-Meety chạy trên dữ liệu của một công ty giả lập. Không có dữ liệu thật, khoá API hay ghi âm của người khác trong repo này.
+Meety chạy trên dữ liệu của một công ty giả lập. Không có dữ liệu thật, khoá API hay ghi âm của người khác trong repo này. Ghi âm của bộ đo là giọng máy đọc các cuộc họp viết tay, tạo lại được bằng `meety-synth`.
 
 ## Giấy phép
 

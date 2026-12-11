@@ -1,0 +1,125 @@
+{
+  "meeting_id": "m2",
+  "duration_s": 91.85,
+  "language": "vi",
+  "utterances": [
+    {
+      "speaker": "Lan",
+      "start_s": 0.0,
+      "end_s": 8.15,
+      "text": "Họp nhanh về doanh thu tháng 11 nhé. Láng Hạ được 397 triệu, vượt chỉ tiêu 380 triệu."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 8.55,
+      "end_s": 16.45,
+      "text": "Hoàn Kiếm được 497,5 triệu, chỉ tiêu 480 triệu, cũng vượt."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 16.85,
+      "end_s": 23.15,
+      "text": "Cầu Giấy thì chưa đạt, được 321,8 triệu, thiếu khoảng 20 triệu."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 23.55,
+      "end_s": 29.75,
+      "text": "Chị tính là thiếu 18,2 triệu chứ nhỉ, chỉ tiêu 340 triệu mà."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 30.15,
+      "end_s": 33.3,
+      "text": "À đúng rồi chị, thiếu 18,2 triệu."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 33.7,
+      "end_s": 38.85,
+      "text": "Tháng 12 Cầu Giấy cần đẩy lên. Em có ý gì không?"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 39.25,
+      "end_s": 47.25,
+      "text": "Em muốn chạy khuyến mãi mua 2 tặng 1 bánh mì que, từ 15/12 đến hết 31/12."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 47.65,
+      "end_s": 51.95,
+      "text": "Hay giảm 10% cả hoá đơn cho sinh viên?"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 52.35,
+      "end_s": 63.3,
+      "text": "Giảm 10% thì mất nhiều quá. Làm mua 2 tặng 1 bánh mì que như Phương nói, từ 15/12 đến 31/12."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 63.7,
+      "end_s": 67.5,
+      "text": "Vâng, em in poster, thứ Sáu này xong."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 67.9,
+      "end_s": 75.3,
+      "text": "Láng Hạ vượt chỉ tiêu thì thưởng cả đội 2 triệu nhé. Chị sẽ gửi danh sách nhân viên cho kế toán."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 75.7,
+      "end_s": 84.85,
+      "text": "Còn Hoàn Kiếm tuần thứ ba tháng 11 doanh thu thấp bất thường, em nghi do mất điện hai buổi tối nhưng chưa chắc."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 85.25,
+      "end_s": 88.95,
+      "text": "Nam kiểm tra lại sổ điện rồi báo chị nhé."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 89.35,
+      "end_s": 91.45,
+      "text": "Dạ."
+    }
+  ],
+  "numbers": [
+    "11",
+    "397 triệu",
+    "380 triệu",
+    "497,5 triệu",
+    "480 triệu",
+    "321,8 triệu",
+    "20 triệu",
+    "18,2 triệu",
+    "340 triệu",
+    "18,2 triệu",
+    "12",
+    "2",
+    "1",
+    "15/12",
+    "31/12",
+    "10%",
+    "10%",
+    "2",
+    "1",
+    "15/12",
+    "31/12",
+    "2 triệu",
+    "11"
+  ],
+  "decisions": [
+    "khuyến mãi Cầu Giấy 15/12 – 31/12",
+    "thưởng đội Láng Hạ 2 triệu"
+  ],
+  "action_items": [
+    "Phương: in poster, xong thứ Sáu",
+    "Lan: gửi danh sách nhân viên cho kế toán",
+    "Nam: kiểm tra sổ điện Hoàn Kiếm"
+  ]
+}

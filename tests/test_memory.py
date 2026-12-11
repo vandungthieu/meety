@@ -1,11 +1,8 @@
 import json
-import os
 from datetime import date
 
-import psycopg
 import pytest
 
-from meety.config import get_settings
 from meety.memory.agent import MemoryAgent, cite
 from meety.memory.eval import index_meetings, judge, load_questions, retrieved, timed
 from meety.memory.store import HashEmbedder, Hit, MemoryStore, Utterance, chunk_utterances, rrf
@@ -65,15 +62,8 @@ def test_retrieved_and_judge():
 
 
 @pytest.fixture(scope="module")
-def store():
-    settings = get_settings()
-    try:
-        psycopg.connect(settings.database_url, connect_timeout=3).close()
-    except psycopg.OperationalError:
-        if os.environ.get("MEETY_REQUIRE_DB"):
-            raise
-        pytest.skip("Không có Postgres: chạy `docker compose up -d db`")
-    s = MemoryStore(settings.database_url, HashEmbedder())
+def store(test_db_url):
+    s = MemoryStore(test_db_url, HashEmbedder())
     index_meetings(s)
     return s
 

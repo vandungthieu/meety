@@ -1,0 +1,241 @@
+{
+  "system": "openai-gpt-4o-transcribe-diarize",
+  "meeting_id": "m1",
+  "utterances": [
+    {
+      "speaker": "Lan",
+      "start_s": 0.0,
+      "end_s": 3.1499999999999995,
+      "text": "Bắt đầu học tuần nhé! Hôm nay có ba việc:"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 3.749999999999999,
+      "end_s": 5.1499999999999995,
+      "text": "cà phê hạt ở tàu giấy,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 5.6,
+      "end_s": 8.950000000000001,
+      "text": "người làm cuối tuần ở Hoàn Kiếm và giá cold brew."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 9.8,
+      "end_s": 13.8,
+      "text": "Cầu giấy còn 87 năm kg cà phê hạt thôi,"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 14.350000000000001,
+      "end_s": 15.700000000000003,
+      "text": "chắc dùng được ba ngày nữa."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 16.450000000000003,
+      "end_s": 18.750000000000004,
+      "text": "Em về sắp đặt luôn 50 kg."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 19.600000000000005,
+      "end_s": 21.550000000000004,
+      "text": "Năm mươi ký lô gam nhiều quá."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 22.200000000000003,
+      "end_s": 23.450000000000003,
+      "text": "Kho cầu giấy nhỏ,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 23.900000000000002,
+      "end_s": 25.150000000000002,
+      "text": "để lâu hạt mất mùi."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 25.652,
+      "end_s": 27.502000000000002,
+      "text": "Đặt bốn mươi ki lô gam thôi."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 29.202,
+      "end_s": 34.052,
+      "text": "Bên nhà cung cấp vừa báo giá mới là ba trăm ba mươi lăm nghìn một ki lô gam,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 34.852000000000004,
+      "end_s": 36.252,
+      "text": "tăng năm nghìn so với tháng trước."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 36.902,
+      "end_s": 40.852000000000004,
+      "text": "Vâng, vậy em đặt bốn mươi ki lô gam giá ba trăm ba mươi lăm nghìn."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 41.252,
+      "end_s": 42.402,
+      "text": "Em gửi đơn trước thứ năm."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 43.202,
+      "end_s": 43.602000000000004,
+      "text": "Ô kê,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 44.152,
+      "end_s": 45.752,
+      "text": "chốt bốn mươi ki lô gam."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 47.002,
+      "end_s": 48.752,
+      "text": "Hoàn kiếm cuối tuần đông quá."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 49.352000000000004,
+      "end_s": 52.502,
+      "text": "Em xin thêm một bạn part time làm thứ bảy, chủ nhật."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 53.108,
+      "end_s": 55.358,
+      "text": "Cái này để chỉ xem lại chi phí,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 55.907999999999994,
+      "end_s": 56.608,
+      "text": "tháng sau tính,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 57.108,
+      "end_s": 57.858,
+      "text": "giờ chưa quyết."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 58.608,
+      "end_s": 59.058,
+      "text": "Dạ."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 61.108,
+      "end_s": 61.458,
+      "text": "Giả,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 61.657999999999994,
+      "end_s": 63.757999999999996,
+      "text": "cô bưu đang năm mươi lăm nghìn,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 64.258,
+      "end_s": 66.458,
+      "text": "nhiều quán xung quanh bán sáu mươi nghìn rồi,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 66.958,
+      "end_s": 69.05799999999999,
+      "text": "mọi người thấy lên năm mươi chín nghìn được không?"
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 70.108,
+      "end_s": 70.958,
+      "text": "Em thấy được,"
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 71.458,
+      "end_s": 73.008,
+      "text": "khách quen chắc không phản ứng gì."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 74.036,
+      "end_s": 76.736,
+      "text": "Nhưng tầng này trước Tết thì hơi kỳ,"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 77.186,
+      "end_s": 80.686,
+      "text": "hãy áp dụng từ một tháng một năm hai nghìn không trăm hai mươi bảy."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 81.386,
+      "end_s": 81.986,
+      "text": "Hợp lý!"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 82.486,
+      "end_s": 88.936,
+      "text": "Chốt corn brew năm mươi chín nghìn từ ngày một tháng một năm hai nghìn không trăm hai mươi bảy,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 88.986,
+      "end_s": 91.486,
+      "text": "chị sẽ cập nhật menu và máy tính tiền."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 92.186,
+      "end_s": 95.286,
+      "text": "À máy xay ở cầu giấy dạo này kêu to,"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 95.736,
+      "end_s": 97.286,
+      "text": "chắc phải có người kiểm tra..."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 97.686,
+      "end_s": 97.936,
+      "text": "Ư!"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 98.436,
+      "end_s": 99.986,
+      "text": "Ai đó kiểm tra giúp nhé,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 100.336,
+      "end_s": 100.786,
+      "text": "tuần này."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 101.702,
+      "end_s": 103.202,
+      "text": "Hết rồi, cảm ơn mọi người."
+    }
+  ],
+  "elapsed_s": 34.98
+}

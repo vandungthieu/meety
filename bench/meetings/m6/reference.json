@@ -1,0 +1,94 @@
+{
+  "meeting_id": "m6",
+  "duration_s": 65.6,
+  "language": "vi",
+  "utterances": [
+    {
+      "speaker": "Lan",
+      "start_s": 0.0,
+      "end_s": 7.95,
+      "text": "Tết năm nay mình cần nhập thêm cà phê hạt cho cả ba cửa hàng. Tổng chị tính 120 kg."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 8.35,
+      "end_s": 12.9,
+      "text": "Hoàn Kiếm đông nhất, em xin 50 kg."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 13.3,
+      "end_s": 16.5,
+      "text": "Cầu Giấy 30 kg là đủ."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 16.9,
+      "end_s": 26.45,
+      "text": "Vậy Láng Hạ 40 kg. Tổng 120 kg, giá 335.000 thì hết 40.200.000."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 26.85,
+      "end_s": 32.15,
+      "text": "Nhà cung cấp nói đơn lớn trên 100 kg được giảm 3%."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 32.55,
+      "end_s": 37.8,
+      "text": "Tốt, Minh hỏi lại xem giảm 3% có áp dụng cho đơn này không."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 38.2,
+      "end_s": 44.85,
+      "text": "Hạn giao là 20/01/2027, trước Tết khoảng hai tuần."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 45.25,
+      "end_s": 51.6,
+      "text": "Em lo là nhà cung cấp có giao kịp trước 20/01 không, năm ngoái họ giao trễ."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 52.0,
+      "end_s": 57.9,
+      "text": "Ừ, cái đó cần kiểm lại. Chị sẽ gọi nhà cung cấp xác nhận ngày giao."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 58.3,
+      "end_s": 65.2,
+      "text": "Kho Hoàn Kiếm chứa được tối đa 60 kg, 50 kg thì vẫn ổn."
+    }
+  ],
+  "numbers": [
+    "120",
+    "50",
+    "30",
+    "40",
+    "120",
+    "335.000",
+    "40.200.000",
+    "100",
+    "3%",
+    "3%",
+    "20/01/2027",
+    "20/01",
+    "60",
+    "50"
+  ],
+  "decisions": [
+    "nhập tổng 120 kg cà phê hạt",
+    "Láng Hạ 40 kg",
+    "Cầu Giấy 30 kg",
+    "Hoàn Kiếm 50 kg",
+    "hạn giao 20/01/2027"
+  ],
+  "action_items": [
+    "Minh: hỏi giảm 3%",
+    "Lan: gọi nhà cung cấp xác nhận ngày giao"
+  ]
+}

@@ -114,7 +114,7 @@ class FakeTranscriber:
     def __init__(self):
         self.calls = 0
 
-    async def transcribe_file(self, path, language="vi"):
+    async def transcribe_file(self, path, language="vi", speakers=None):
         self.calls += 1
         return [Utterance(speaker=None, start_s=0, end_s=0, text="doanh thu 1.500.000 ngày 15")]
 

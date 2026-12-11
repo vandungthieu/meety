@@ -1,0 +1,13 @@
+{
+  "system": "openai-gpt-transcribe",
+  "meeting_id": "m5",
+  "utterances": [
+    {
+      "speaker": null,
+      "start_s": 0.0,
+      "end_s": 0.0,
+      "text": "Hôm nay chỉ nghĩ ý tưởng cho Tết thôi, chưa chốt gì nhé. Em nghĩ làm hộp quà Tết, cà phê hạt kèm bánh, giá tầm 350 nghìn. Hai trang trí quán theo chủ đề hoa đào. Mình có thể làm đồ uống phiên bản Tết, kiểu cà phê muối quế. Ý nào cũng hay, tuần sau mỗi người gửi chị chi phí dự kiến cho ý của mình rồi họp chốt. Hộp quà thì em cần hỏi nhà in trước. Ừ, chưa quyết gì cả, tuần sau họp tiếp."
+    }
+  ],
+  "elapsed_s": 2.01
+}

@@ -1,0 +1,73 @@
+{
+  "system": "openai-gpt-4o-transcribe-diarize",
+  "meeting_id": "m5",
+  "utterances": [
+    {
+      "speaker": "Lan",
+      "start_s": 0.0,
+      "end_s": 2.8499999999999996,
+      "text": "Hôm nay chị nghỉ ăn tôm cho tết thôi,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 3.3499999999999996,
+      "end_s": 4.3999999999999995,
+      "text": "chưa chốt gì nhé."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 4.999999999999999,
+      "end_s": 9.95,
+      "text": "Em nghĩ làm hộp quà Tết, cả phê hạt kèm bánh giá tầm ba trăm năm mươi nghìn."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 12.149999999999999,
+      "end_s": 15.7,
+      "text": "Hãy trang trí quán theo chủ đề hoa đào."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 16.7,
+      "end_s": 21.349999999999998,
+      "text": "Mình có thể làm đồ uống phiên bản Tết, kiểu cà phê muối quê."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 22.62,
+      "end_s": 23.720000000000002,
+      "text": "Ý nào cũng hay."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 24.220000000000002,
+      "end_s": 27.32,
+      "text": "Tuần sau mỗi người gửi chị chi phí dự kiến cho ý của mình,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 27.62,
+      "end_s": 28.32,
+      "text": "rồi họp chốt."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 29.52,
+      "end_s": 31.87,
+      "text": "Hộp quà thì em cần hỏi nhà in trước."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 33.47,
+      "end_s": 35.27,
+      "text": "Chưa quyết gì cả."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 35.82,
+      "end_s": 37.120000000000005,
+      "text": "Tuần sau họp tiếp."
+    }
+  ],
+  "elapsed_s": 13.22
+}

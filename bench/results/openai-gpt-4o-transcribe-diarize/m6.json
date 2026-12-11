@@ -1,0 +1,109 @@
+{
+  "system": "openai-gpt-4o-transcribe-diarize",
+  "meeting_id": "m6",
+  "utterances": [
+    {
+      "speaker": "Lan",
+      "start_s": 0.0,
+      "end_s": 7.500000000000001,
+      "text": "Tết năm nay mình cần nhập thêm cà phê hạt cho cả ba cửa hàng, tổng chỉ tính một trăm hai mươi kg."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 8.300000000000002,
+      "end_s": 10.250000000000002,
+      "text": "Hoàn kiếm đông nhất,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 10.750000000000002,
+      "end_s": 12.200000000000001,
+      "text": "em xin năm mươi kg."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 13.3,
+      "end_s": 16.0,
+      "text": "Cầu giấy ba mươi kg là đủ."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 16.878,
+      "end_s": 26.278,
+      "text": "Vậy lãng hạ bốn mươi ki lô gam tổng một trăm hai mươi ki lô gam giá ba trăm ba mươi lăm nghìn thì hết bốn mươi triệu hai trăm nghìn."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 26.828000000000003,
+      "end_s": 31.728,
+      "text": "Nhà cung cấp nói đơn lớn trên một trăm ki lô gam được giảm ba phần trăm."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 32.528000000000006,
+      "end_s": 32.678,
+      "text": "Có."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 33.328,
+      "end_s": 37.278,
+      "text": "Mình hỏi lại xem giảm ba phần trăm có áp dụng cho đơn này không?"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 38.178,
+      "end_s": 42.628,
+      "text": "Hạn giao là hai mươi tháng một năm hai nghìn không trăm hai mươi bảy."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 42.9,
+      "end_s": 44.449999999999996,
+      "text": "Trước Tết khoảng hai tuần."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 45.199999999999996,
+      "end_s": 49.05,
+      "text": "Em lo là nhà cung cấp có giao kịp trước hai mươi tháng một không?"
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 49.5,
+      "end_s": 50.85,
+      "text": "Năm ngoái họ giao trễ."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 51.95,
+      "end_s": 53.95,
+      "text": "Ừ, cái đó cần kiểm lại."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 54.7,
+      "end_s": 56.05,
+      "text": "Chị sẽ gọi nhà cung cấp,"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 56.25,
+      "end_s": 57.199999999999996,
+      "text": "xác nhận ngày giao."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 58.2,
+      "end_s": 62.15,
+      "text": "Kho hoàng kiếm chứa được tối đa sáu mươi kilogram,"
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 62.65,
+      "end_s": 64.9,
+      "text": "năm mươi kilogram thì vẫn ổn."
+    }
+  ],
+  "elapsed_s": 22.15
+}

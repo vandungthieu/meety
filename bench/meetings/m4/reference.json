@@ -1,0 +1,99 @@
+{
+  "meeting_id": "m4",
+  "duration_s": 60.85,
+  "language": "vi",
+  "utterances": [
+    {
+      "speaker": "Lan",
+      "start_s": 0.0,
+      "end_s": 7.1,
+      "text": "Thứ Hai khách vắng, chị định đóng cửa sớm lúc 21h thay vì 22h. Mọi người thấy sao?"
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 7.5,
+      "end_s": 11.9,
+      "text": "Em đồng ý, tối thứ Hai sau 21h gần như không có khách."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 12.3,
+      "end_s": 16.95,
+      "text": "Vậy tạm chốt thứ Hai đóng cửa 21h."
+    },
+    {
+      "speaker": "Thu Hà",
+      "start_s": 17.35,
+      "end_s": 23.75,
+      "text": "Nhưng chị ơi, thứ Hai nào cũng có nhóm sinh viên học bài đến 22h, họ gọi nhiều đồ lắm."
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 24.15,
+      "end_s": 28.25,
+      "text": "À đúng, nhóm đó mỗi tối gọi tầm 600.000."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 28.65,
+      "end_s": 32.95,
+      "text": "Vậy thôi, giữ nguyên 22h, không đổi giờ nữa."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 33.35,
+      "end_s": 40.4,
+      "text": "Chị ơi máy pha espresso hỏng van hơi từ hôm qua, thợ báo giá sửa 3,5 triệu."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 40.8,
+      "end_s": 43.0,
+      "text": "Mua máy mới bao nhiêu?"
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 43.4,
+      "end_s": 45.35,
+      "text": "Khoảng 45 triệu ạ."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 45.75,
+      "end_s": 50.65,
+      "text": "Sửa đi, 3,5 triệu được. Minh gọi thợ đến sửa ngày mai nhé."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 51.05,
+      "end_s": 53.5,
+      "text": "Dạ, mai em gọi."
+    },
+    {
+      "speaker": "Bảo",
+      "start_s": 53.9,
+      "end_s": 60.45,
+      "text": "Trong lúc chờ thì pha bằng máy nhỏ, em sẽ báo khách là espresso có thể chậm."
+    }
+  ],
+  "numbers": [
+    "21h",
+    "22h",
+    "21h",
+    "21h",
+    "22h",
+    "600.000",
+    "22h",
+    "3,5 triệu",
+    "45 triệu",
+    "3,5 triệu"
+  ],
+  "decisions": [
+    "giữ giờ đóng cửa 22h",
+    "sửa máy espresso, 3,5 triệu"
+  ],
+  "action_items": [
+    "Minh: gọi thợ sửa ngày mai",
+    "Bảo: báo khách espresso có thể chậm"
+  ]
+}

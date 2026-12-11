@@ -1,6 +1,10 @@
 # Bộ đo Meety
 
-Bộ cuộc họp tiếng Việt có đáp án, dùng để so các hệ thống chép lời. Chưa có cuộc họp thật nào; `meetings/_example/` chỉ là mẫu định dạng và không được chấm.
+Bộ cuộc họp tiếng Việt có đáp án, dùng để so các hệ thống chép lời. Hiện có 6 cuộc họp giả (`m1`–`m6`): các cuộc họp viết tay của phần biên bản, đọc thành giọng bằng `meety-synth` (mỗi người một giọng, mẫu giọng ở `voices/`). Giọng máy sạch hơn họp thật, nên kết quả ở đây là mức trần. Chưa có cuộc họp thật nào; `meetings/_example/` chỉ là mẫu định dạng và không được chấm.
+
+```bash
+uv run meety-synth --yes    # tạo audio.wav, reference.json cho m1–m6 và mẫu giọng voices/<tên>.wav
+```
 
 ## Thêm một cuộc họp
 
@@ -32,7 +36,9 @@ uv sync --extra whisper
 uv run meety-bench transcribe --system faster-whisper
 
 # chép lời bằng API OpenAI, tính tiền theo phút: phải thêm --yes
+# mặc định gpt-4o-transcribe-diarize, dùng mẫu giọng trong voices/ để gắn tên người nói
 uv run meety-bench transcribe --system openai --yes
+uv run meety-bench transcribe --system openai --model gpt-transcribe --yes
 
 # chấm mọi kết quả đã lưu, ghi bảng ra file
 uv run meety-bench score --detail --write bench/RESULTS.md
@@ -44,9 +50,9 @@ Kết quả chép lời được lưu ở `bench/results/<hệ thống>/<mã>.js
 
 | Chỉ số | Cách tính |
 | --- | --- |
-| WER | Tỉ lệ lỗi từ trên toàn cuộc họp, sau khi bỏ dấu câu, viết thường và chuẩn hoá cách viết số |
-| Số liệu đúng | Tỉ lệ con số trong `numbers` xuất hiện trong bản chép; "1.500.000", "1,500,000" và "1500000" là một |
+| WER | Tỉ lệ lỗi từ trên toàn cuộc họp, sau khi bỏ dấu câu, viết thường và đổi mọi con số sang cách đọc ("120 kg" = "một trăm hai mươi ki lô gam") |
+| Số liệu đúng | Tỉ lệ con số trong `numbers` xuất hiện trọn vẹn trong bản chép, viết bằng số hay chữ đều được; ngày, giờ, phần trăm, "397 triệu" tính là một số |
 | Người nói đúng | Tỉ lệ lượt nói được gắn đúng tên, so với lượt chép trùng thời gian nhiều nhất; "—" khi hệ thống không gắn người nói |
 | RTF | Thời gian chép chia độ dài ghi âm; dưới 1 là nhanh hơn thời gian thực |
 
-Chưa có: số đọc thành chữ ("một triệu rưỡi") chưa được đổi sang chữ số; chấm biên bản, độ trễ trả lời và chi phí sẽ thêm sau.
+Chưa có: cách nói tắt ("một triệu rưỡi", "40 triệu 2") chưa được hiểu; độ trễ trả lời và chi phí sẽ thêm sau. Chấm biên bản và hỏi đáp trên bản chép lời: `meety-e2e` (xem README chính).

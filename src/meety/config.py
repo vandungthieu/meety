@@ -1,5 +1,6 @@
 """Cấu hình đọc từ biến môi trường (tiền tố MEETY_) hoặc file .env."""
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -20,8 +21,13 @@ class Settings(BaseSettings):
     asr_provider: Literal["openai", "faster-whisper"] = "openai"
     openai_api_key: SecretStr | None = None
     llm_model: str = "gpt-6-luna"
+    # cố định "hôm nay" cho demo trên dữ liệu giả (dữ liệu công ty giả dừng ở 15/12/2026)
+    today: date | None = None
     telegram_bot_token: SecretStr | None = None
 
+    asr_model: str = "gpt-4o-transcribe-diarize"
+    # mẫu giọng từng người (<tên>.wav, 2–10 giây) để bộ chép lời gắn đúng tên người nói
+    voices_dir: Path = Path("data/voices")
     recordings_dir: Path = Path("recordings")
     recording_retention_days: int = 7
 

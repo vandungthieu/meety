@@ -14,15 +14,19 @@ dependencies = [
     "sqlglot>=26",
     "langgraph>=0.4",
     "openai>=1.50",
+    "python-multipart>=0.0.20",
 ]
 
 [project.scripts]
 meety-bench = "meety.bench.cli:main"
+meety-synth = "meety.bench.synth:main"
 meety-seed = "meety.company.seed:main"
 meety-sql-eval = "meety.agent.eval:main"
 meety-sql-evalgen = "meety.agent.evalgen:main"
 meety-minutes-eval = "meety.minutes.eval:main"
 meety-memory-eval = "meety.memory.eval:main"
+meety-process = "meety.pipeline:main"
+meety-e2e = "meety.e2e:main"
 
 [project.optional-dependencies]
 whisper = [

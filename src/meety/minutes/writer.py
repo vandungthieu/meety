@@ -47,7 +47,9 @@ Quy tắc:
   dạng DD/MM/YYYY nếu nói được (tính từ ngày họp), không có thì null.
 - to_verify: điều còn chưa chắc, mâu thuẫn, hay cần ai đó kiểm lại.
 - Con số: chép đúng như người nói. Nếu có người nói sai rồi sửa lại, dùng con số đã sửa.
-  Không tự tính, làm tròn hay thêm con số không có trong bản chép.
+  Không tự tính, làm tròn hay thêm con số không có trong bản chép. Bản chép lời từ ghi âm có
+  thể viết số bằng chữ ("ba phẩy năm triệu", "hai mươi tháng một"): viết lại bằng chữ số
+  (3,5 triệu, 20/01).
 - Bỏ qua chuyện ngoài lề không liên quan công việc.
 - Viết tiếng Việt, ngắn gọn.
 

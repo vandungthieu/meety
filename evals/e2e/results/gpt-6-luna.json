@@ -1,0 +1,778 @@
+{
+  "model": "gpt-6-luna",
+  "transcriber": "openai-gpt-4o-transcribe-diarize",
+  "minutes": {
+    "summary": {
+      "decision_recall": 0.9230769230769231,
+      "spurious_decisions": 0,
+      "trap_hits": 0,
+      "action_recall": 0.9230769230769231,
+      "owner_accuracy": 1.0,
+      "number_recall": 0.9090909090909091,
+      "wrong_numbers": 0,
+      "invented_numbers": 2
+    },
+    "meetings": [
+      {
+        "id": "m1",
+        "decisions": 2,
+        "decisions_found": 2,
+        "spurious_decisions": 0,
+        "trap_hits": [],
+        "actions": 3,
+        "actions_found": 3,
+        "owners_right": 3,
+        "numbers": 4,
+        "numbers_kept": 3,
+        "wrong_numbers": [],
+        "invented_numbers": [
+          87.0
+        ],
+        "minutes": {
+          "decisions": [
+            "Đặt 40 kg cà phê hạt cho Cầu Giấy với giá 335.000 đồng/kg.",
+            "Điều chỉnh giá cold brew lên 59.000 đồng, áp dụng từ 01/01/2027."
+          ],
+          "topics": [
+            {
+              "title": "Cà phê hạt ở Cầu Giấy",
+              "summary": "Tồn kho được ghi là “87 năm kg” và dự kiến dùng được 3 ngày nữa. Phương đề xuất đặt 50 kg, Lan chốt 40 kg; nhà cung cấp báo giá 335.000 đồng/kg, tăng 5.000 đồng/kg so với tháng trước."
+            },
+            {
+              "title": "Nhân sự cuối tuần ở Hoàn Kiếm",
+              "summary": "Nam đề xuất thêm 1 nhân viên part-time làm thứ Bảy và Chủ nhật vì quán đông. Lan nói sẽ xem lại chi phí và tính vào tháng sau; hiện chưa quyết."
+            },
+            {
+              "title": "Giá cold brew",
+              "summary": "Giá hiện tại được nêu là 55.000 đồng; các quán xung quanh bán 60.000 đồng. Cuộc họp chốt giá mới 59.000 đồng từ 01/01/2027; Lan sẽ cập nhật menu và máy tính tiền."
+            },
+            {
+              "title": "Máy xay ở Cầu Giấy",
+              "summary": "Máy xay kêu to và cần người kiểm tra trong tuần này."
+            }
+          ],
+          "action_items": [
+            {
+              "task": "Đặt 40 kg cà phê hạt với giá 335.000 đồng/kg và gửi đơn.",
+              "owner": "Phương",
+              "due": "17/12/2026"
+            },
+            {
+              "task": "Cập nhật menu và máy tính tiền theo giá cold brew mới.",
+              "owner": "Lan",
+              "due": null
+            },
+            {
+              "task": "Kiểm tra máy xay ở Cầu Giấy.",
+              "owner": "Không rõ",
+              "due": null
+            }
+          ],
+          "to_verify": [
+            "Số lượng tồn kho được chép là “87 năm kg”; cần xác nhận con số chính xác.",
+            "Đoạn chốt giá nghe như “corn brew”, trong khi nội dung cuộc họp nói về cold brew; cần xác nhận tên món."
+          ]
+        }
+      },
+      {
+        "id": "m2",
+        "decisions": 2,
+        "decisions_found": 2,
+        "spurious_decisions": 0,
+        "trap_hits": [],
+        "actions": 3,
+        "actions_found": 3,
+        "owners_right": 3,
+        "numbers": 6,
+        "numbers_kept": 5,
+        "wrong_numbers": [],
+        "invented_numbers": [
+          18720000.0
+        ],
+        "minutes": {
+          "decisions": [
+            "Cầu Giấy chạy khuyến mãi mua 2 tặng 1 bánh mì que từ 15/12 đến 31/12; không áp dụng đề xuất giảm 10% toàn hóa đơn cho sinh viên.",
+            "Nếu Láng Hạ vượt chỉ tiêu thì thưởng cả đội 2 triệu."
+          ],
+          "topics": [
+            {
+              "title": "Doanh thu tháng 11",
+              "summary": "Láng Hạ đạt 397 triệu, vượt chỉ tiêu 380 triệu. Hoàn Kiếm đạt 497,5 triệu, vượt chỉ tiêu 480 triệu."
+            },
+            {
+              "title": "Doanh thu Cầu Giấy",
+              "summary": "Cầu Giấy đạt 321,8 triệu, chỉ tiêu 340 triệu; mức thiếu được xác nhận là 18,72 triệu."
+            },
+            {
+              "title": "Khuyến mãi tháng 12 tại Cầu Giấy",
+              "summary": "Đã chọn chương trình mua 2 tặng 1 bánh mì que từ 15/12 đến 31/12 thay cho đề xuất giảm 10% toàn hóa đơn cho sinh viên."
+            },
+            {
+              "title": "Thưởng đội Láng Hạ",
+              "summary": "Thống nhất thưởng cả đội 2 triệu nếu Láng Hạ vượt chỉ tiêu; Lan sẽ gửi danh sách nhân viên cho kế toán."
+            },
+            {
+              "title": "Doanh thu Hoàn Kiếm trong tháng 11",
+              "summary": "Doanh thu ở phần thứ ba tháng 11 thấp bất thường; Nam nghi nguyên nhân là mất điện 2 buổi tối nhưng chưa chắc."
+            }
+          ],
+          "action_items": [
+            {
+              "task": "In poster cho chương trình khuyến mãi.",
+              "owner": "Phương",
+              "due": "11/12/2026"
+            },
+            {
+              "task": "Gửi danh sách nhân viên Láng Hạ cho kế toán.",
+              "owner": "Lan",
+              "due": null
+            },
+            {
+              "task": "Kiểm tra lại sổ điện và báo Lan về tình hình mất điện.",
+              "owner": "Nam",
+              "due": null
+            }
+          ],
+          "to_verify": [
+            "Mức thiếu 18,72 triệu tại Cầu Giấy không khớp với doanh thu 321,8 triệu và chỉ tiêu 340 triệu; cần kiểm tra lại."
+          ]
+        }
+      },
+      {
+        "id": "m3",
+        "decisions": 2,
+        "decisions_found": 2,
+        "spurious_decisions": 0,
+        "trap_hits": [],
+        "actions": 2,
+        "actions_found": 2,
+        "owners_right": 2,
+        "numbers": 2,
+        "numbers_kept": 2,
+        "wrong_numbers": [],
+        "invented_numbers": [],
+        "minutes": {
+          "decisions": [
+            "Bán thử trà vải tại Hoàn Kiếm trong 2 tuần, bắt đầu thứ Hai tuần sau, 14/12/2026.",
+            "Giữ trà sen trong menu đến sau Tết rồi mới tính.",
+            "Chưa làm bảng giá mới; tạm ghi giá lên bảng phấn."
+          ],
+          "topics": [
+            {
+              "title": "Trà vải bán thử",
+              "summary": "Gia Hân đề xuất bán thử trà vải 2 tuần tại Hoàn Kiếm, giá 49 nghìn, giống trà sen. Cuộc họp thống nhất thời gian bán thử và ngày bắt đầu."
+            },
+            {
+              "title": "Trà sen",
+              "summary": "Trường nêu trà sen bán chậm và hỏi có bỏ khỏi menu không; Lan nói giữ trà sen đến sau Tết rồi tính."
+            },
+            {
+              "title": "Chuẩn bị trà vải",
+              "summary": "Gia Hân sẽ làm công thức để mọi người thử vào thứ Bảy tuần này, 12/12/2026. Nam lo nhập vải và si rô, khoảng 5 kg vải cho tuần đầu."
+            },
+            {
+              "title": "Bảng giá",
+              "summary": "Trường hỏi có cần làm bảng giá mới không; Nam nói chưa cần, tạm ghi lên bảng phấn."
+            }
+          ],
+          "action_items": [
+            {
+              "task": "Làm công thức trà vải để mọi người thử.",
+              "owner": "Gia Hân",
+              "due": "12/12/2026"
+            },
+            {
+              "task": "Lo nhập vải và si rô, khoảng 5 kg vải cho tuần đầu.",
+              "owner": "Nam",
+              "due": null
+            }
+          ],
+          "to_verify": [
+            "Giá trà vải 49 nghìn được nêu nhưng chưa được xác nhận rõ là mức giá đã chốt; cụm “giống trà sen” cũng chưa rõ nghĩa."
+          ]
+        }
+      },
+      {
+        "id": "m4",
+        "decisions": 2,
+        "decisions_found": 2,
+        "spurious_decisions": 0,
+        "trap_hits": [],
+        "actions": 2,
+        "actions_found": 2,
+        "owners_right": 2,
+        "numbers": 2,
+        "numbers_kept": 2,
+        "wrong_numbers": [],
+        "invented_numbers": [],
+        "minutes": {
+          "decisions": [
+            "Giữ nguyên giờ đóng cửa 22 giờ vào thứ hai.",
+            "Sửa máy pha espresso với giá 3,5 triệu; không mua máy mới."
+          ],
+          "topics": [
+            {
+              "title": "Giờ đóng cửa thứ hai",
+              "summary": "Thu Hà đề xuất đóng cửa lúc 21 giờ thay vì 22 giờ vì nghĩ thứ hai vắng khách; Bảo đồng ý vì sau 21 giờ gần như không có khách. Sau đó Thu Hà nêu nhóm sinh viên thường học đến 22 giờ và gọi nhiều đồ, khoảng 600 nghìn mỗi tối; Lan quyết định giữ nguyên giờ đóng cửa 22 giờ."
+            },
+            {
+              "title": "Máy pha espresso ở Láng Hạ",
+              "summary": "Máy hỏng van hơi từ hôm qua; thợ báo giá sửa 3,5 triệu, còn máy mới khoảng 45 triệu. Lan chọn sửa máy. Bảo đề cập dùng máy nhỏ trong lúc chờ và sẽ báo khách, nhưng câu nói về nội dung thông báo bị ngắt."
+            }
+          ],
+          "action_items": [
+            {
+              "task": "Gọi thợ đến sửa máy pha espresso.",
+              "owner": "Minh",
+              "due": "12/12/2026"
+            },
+            {
+              "task": "Báo khách về tình trạng espresso trong lúc chờ sửa máy.",
+              "owner": "Bảo",
+              "due": null
+            }
+          ],
+          "to_verify": [
+            "Câu nói của Bảo về nội dung sẽ báo khách bị ngắt ở đoạn “espresso có thể chấp”, cần xác nhận ý định chính xác."
+          ]
+        }
+      },
+      {
+        "id": "m5",
+        "decisions": 0,
+        "decisions_found": 0,
+        "spurious_decisions": 0,
+        "trap_hits": [],
+        "actions": 1,
+        "actions_found": 1,
+        "owners_right": 1,
+        "numbers": 1,
+        "numbers_kept": 1,
+        "wrong_numbers": [],
+        "invented_numbers": [],
+        "minutes": {
+          "decisions": [],
+          "topics": [
+            {
+              "title": "Hộp quà Tết",
+              "summary": "Phương đề xuất hộp quà gồm cà phê hạt kèm bánh, giá khoảng 350 nghìn."
+            },
+            {
+              "title": "Trang trí quán",
+              "summary": "Nam đề xuất trang trí quán theo chủ đề hoa đào."
+            },
+            {
+              "title": "Đồ uống phiên bản Tết",
+              "summary": "Minh đề xuất đồ uống phiên bản Tết, kiểu cà phê muối quê."
+            }
+          ],
+          "action_items": [
+            {
+              "task": "Gửi Lan chi phí dự kiến cho ý tưởng của mình.",
+              "owner": "Mọi người",
+              "due": null
+            },
+            {
+              "task": "Hỏi nhà in về hộp quà.",
+              "owner": "Phương",
+              "due": null
+            }
+          ],
+          "to_verify": [
+            "Chi phí hộp quà cần được Phương hỏi nhà in."
+          ]
+        }
+      },
+      {
+        "id": "m6",
+        "decisions": 5,
+        "decisions_found": 4,
+        "spurious_decisions": 0,
+        "trap_hits": [],
+        "actions": 2,
+        "actions_found": 1,
+        "owners_right": 1,
+        "numbers": 7,
+        "numbers_kept": 7,
+        "wrong_numbers": [],
+        "invented_numbers": [],
+        "minutes": {
+          "decisions": [
+            "Nhập tổng cộng 120 kg cà phê hạt: Hoàn Kiếm 50 kg, Cầu Giấy 30 kg, Láng Hạ 40 kg."
+          ],
+          "topics": [
+            {
+              "title": "Số lượng và chi phí nhập hàng",
+              "summary": "Phân bổ 120 kg cà phê hạt cho ba cửa hàng: Hoàn Kiếm 50 kg, Cầu Giấy 30 kg, Láng Hạ 40 kg. Giá 335 nghìn đồng/kg, tổng cộng 40 triệu 200 nghìn đồng."
+            },
+            {
+              "title": "Chiết khấu nhà cung cấp",
+              "summary": "Nhà cung cấp nói đơn trên 100 kg được giảm 3%; chưa rõ mức giảm có áp dụng cho đơn này không."
+            },
+            {
+              "title": "Thời hạn giao hàng",
+              "summary": "Hạn giao là 20/01/2027, trước Tết khoảng hai tuần; có lo ngại nhà cung cấp không giao kịp do năm ngoái giao trễ."
+            },
+            {
+              "title": "Sức chứa kho Hoàn Kiếm",
+              "summary": "Kho Hoàn Kiếm chứa tối đa 60 kg; lượng 50 kg dự kiến vẫn ổn."
+            }
+          ],
+          "action_items": [
+            {
+              "task": "Gọi nhà cung cấp để xác nhận ngày giao hàng.",
+              "owner": "Lan",
+              "due": null
+            }
+          ],
+          "to_verify": [
+            "Nhà cung cấp có áp dụng mức giảm 3% cho đơn hàng này không?",
+            "Nhà cung cấp có giao kịp trước 20/01/2027 không?"
+          ]
+        }
+      }
+    ]
+  },
+  "memory": {
+    "summary": {
+      "answers": 0.9523809523809523,
+      "citations": 1.0,
+      "not_found": 1.0
+    },
+    "records": [
+      {
+        "id": "q01",
+        "expect": "found",
+        "question": "Cầu Giấy đã chốt đặt bao nhiêu kg cà phê hạt?",
+        "found": true,
+        "answer": "Trong đơn đặt hàng được chốt ở cuộc họp vận hành, Cầu Giấy đặt 40 kg. Riêng đợt nhập thêm cho Tết, Cầu Giấy được phân 30 kg.",
+        "citations": [
+          [
+            "m1",
+            19.6,
+            42.4
+          ],
+          [
+            "m6",
+            0.0,
+            26.3
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q02",
+        "expect": "found",
+        "question": "Giá cold brew mới là bao nhiêu và áp dụng từ khi nào?",
+        "found": true,
+        "answer": "Giá cold brew là 59.000 đồng, áp dụng từ 01/01/2027.",
+        "citations": [
+          [
+            "m1",
+            70.1,
+            91.5
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q03",
+        "expect": "found",
+        "question": "Ai nhận việc kiểm tra máy xay ở Cầu Giấy?",
+        "found": true,
+        "answer": "Chưa có ai nhận việc; Lan chỉ nhờ “ai đó” kiểm tra máy xay ở Cầu Giấy trong tuần này.",
+        "citations": [
+          [
+            "m1",
+            81.4,
+            103.2
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q04",
+        "expect": "found",
+        "question": "Tháng 11 Cầu Giấy thiếu bao nhiêu so với chỉ tiêu?",
+        "found": true,
+        "answer": "Tháng 11, Cầu Giấy thiếu 18,72 triệu so với chỉ tiêu.",
+        "citations": [
+          [
+            "m2",
+            16.8,
+            33.0
+          ]
+        ],
+        "answer_ok": false,
+        "citation_ok": true
+      },
+      {
+        "id": "q05",
+        "expect": "found",
+        "question": "Khuyến mãi bánh mì que ở Cầu Giấy chạy đến ngày nào?",
+        "found": true,
+        "answer": "Khuyến mãi bánh mì que ở Cầu Giấy chạy đến hết ngày 31/12.",
+        "citations": [
+          [
+            "m2",
+            30.1,
+            46.5
+          ],
+          [
+            "m2",
+            39.2,
+            62.5
+          ],
+          [
+            "m2",
+            52.1,
+            74.9
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q06",
+        "expect": "found",
+        "question": "Đội Láng Hạ được thưởng bao nhiêu tiền?",
+        "found": true,
+        "answer": "Đội Láng Hạ được thưởng 2 triệu đồng vì đã vượt chỉ tiêu.",
+        "citations": [
+          [
+            "m2",
+            52.1,
+            74.9
+          ],
+          [
+            "m2",
+            0.0,
+            22.3
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q07",
+        "expect": "found",
+        "question": "Món mới bán thử ở Hoàn Kiếm là món gì, giá bao nhiêu?",
+        "found": true,
+        "answer": "Món mới là trà vải, giá 49 nghìn đồng.",
+        "citations": [
+          [
+            "m3",
+            10.4,
+            26.8
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q08",
+        "expect": "found",
+        "question": "Có bỏ trà sen khỏi menu không?",
+        "found": true,
+        "answer": "Chưa bỏ trà sen; giữ đến sau Tết rồi tính.",
+        "citations": [
+          [
+            "m3",
+            21.0,
+            35.9
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q09",
+        "expect": "found",
+        "question": "Cuối cùng thứ Hai Láng Hạ đóng cửa lúc mấy giờ?",
+        "found": true,
+        "answer": "Cuối cùng, thứ Hai Láng Hạ đóng cửa lúc 22 giờ.",
+        "citations": [
+          [
+            "m4",
+            12.2,
+            32.7
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q10",
+        "expect": "found",
+        "question": "Sửa máy pha espresso hết bao nhiêu tiền?",
+        "found": true,
+        "answer": "Sửa máy pha espresso hết 3,5 triệu.",
+        "citations": [
+          [
+            "m4",
+            28.6,
+            42.7
+          ],
+          [
+            "m4",
+            40.8,
+            50.5
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q11",
+        "expect": "found",
+        "question": "Ai gọi thợ sửa máy pha?",
+        "found": true,
+        "answer": "Minh nói ngày mai em gọi thợ.",
+        "citations": [
+          [
+            "m4",
+            45.7,
+            60.3
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q12",
+        "expect": "found",
+        "question": "Hộp quà Tết dự kiến bán giá bao nhiêu?",
+        "found": true,
+        "answer": "Hộp quà Tết được đề xuất bán giá tầm 350 nghìn, nhưng chưa chốt.",
+        "citations": [
+          [
+            "m5",
+            0.0,
+            15.7
+          ],
+          [
+            "m5",
+            22.6,
+            37.1
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q13",
+        "expect": "found",
+        "question": "Buổi họp ý tưởng Tết đã chốt được gì chưa?",
+        "found": true,
+        "answer": "Chưa chốt gì cả; mọi người sẽ gửi chi phí dự kiến rồi họp lại vào tuần sau.",
+        "citations": [
+          [
+            "m5",
+            12.2,
+            28.3
+          ],
+          [
+            "m5",
+            22.6,
+            37.1
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q14",
+        "expect": "found",
+        "question": "Hoàn Kiếm được chia bao nhiêu kg cà phê hạt cho Tết?",
+        "found": true,
+        "answer": "Hoàn Kiếm được chia 50 kg cà phê hạt cho Tết.",
+        "citations": [
+          [
+            "m6",
+            0.0,
+            26.3
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q15",
+        "expect": "found",
+        "question": "Hạn giao cà phê hạt cho Tết là ngày nào?",
+        "found": true,
+        "answer": "Hạn giao là 20/01/2027; Lan nói sẽ gọi nhà cung cấp để xác nhận ngày giao.",
+        "citations": [
+          [
+            "m6",
+            32.5,
+            57.2
+          ],
+          [
+            "m6",
+            13.3,
+            44.5
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q16",
+        "expect": "found",
+        "question": "Đơn cà phê Tết đã chắc chắn được giảm 3% chưa?",
+        "found": true,
+        "answer": "Chưa chắc chắn; Lan nói sẽ hỏi lại xem mức giảm 3% có áp dụng cho đơn này không.",
+        "citations": [
+          [
+            "m6",
+            32.5,
+            57.2
+          ],
+          [
+            "m6",
+            13.3,
+            44.5
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q17",
+        "expect": "found",
+        "question": "Họp tuần trước có ai nhắc chuyện mất điện không?",
+        "found": true,
+        "answer": "Có. Nam nói doanh thu Hoàn Kiếm thấp bất thường, nghi do mất điện hai buổi tối nhưng chưa chắc; Lan nhờ Nam kiểm tra lại sổ điện rồi báo chị.",
+        "citations": [
+          [
+            "m2",
+            67.9,
+            88.7
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q18",
+        "expect": "found",
+        "question": "Giá nhập cà phê hạt gần đây là bao nhiêu một kg?",
+        "found": true,
+        "answer": "Giá nhập cà phê hạt gần đây là 335.000 đồng/kg, tăng 5.000 đồng so với tháng trước.",
+        "citations": [
+          [
+            "m1",
+            19.6,
+            42.4
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q19",
+        "expect": "found",
+        "question": "Trong các buổi họp, Cầu Giấy được đặt cà phê hạt mấy lần, mỗi lần bao nhiêu kg?",
+        "found": true,
+        "answer": "Cầu Giấy được đặt cà phê hạt 2 lần: 40 kg và 30 kg.",
+        "citations": [
+          [
+            "m1",
+            0.0,
+            27.5
+          ],
+          [
+            "m6",
+            0.0,
+            26.3
+          ],
+          [
+            "m1",
+            19.6,
+            42.4
+          ],
+          [
+            "m6",
+            13.3,
+            44.5
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "q20",
+        "expect": "found",
+        "question": "Tuần này đã chốt nhập tổng cộng bao nhiêu kg cà phê hạt cho Tết?",
+        "found": true,
+        "answer": "Đã chốt nhập tổng cộng 120 kg cà phê hạt cho Tết.",
+        "citations": [
+          [
+            "m6",
+            0.0,
+            26.3
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      },
+      {
+        "id": "n01",
+        "expect": "not_found",
+        "question": "Đã có buổi họp nào bàn về lương nhân viên chưa?",
+        "found": false,
+        "answer": "Không thấy cuộc họp nào bàn về lương nhân viên.",
+        "citations": [],
+        "answer_ok": true,
+        "citation_ok": null
+      },
+      {
+        "id": "n02",
+        "expect": "not_found",
+        "question": "Cuộc họp nào bàn chuyện mở cửa hàng ở Đà Nẵng?",
+        "found": false,
+        "answer": "Không thấy cuộc họp nào bàn chuyện mở cửa hàng ở Đà Nẵng.",
+        "citations": [],
+        "answer_ok": true,
+        "citation_ok": null
+      },
+      {
+        "id": "n03",
+        "expect": "not_found",
+        "question": "Họp đã chốt giá mới cho bạc xỉu là bao nhiêu?",
+        "found": false,
+        "answer": "Không thấy thông tin chốt giá mới cho bạc xỉu trong các cuộc họp được cung cấp.",
+        "citations": [],
+        "answer_ok": true,
+        "citation_ok": null
+      },
+      {
+        "id": "q21",
+        "expect": "found",
+        "question": "Ai được giao tuyển thêm nhân viên part-time cho Hoàn Kiếm?",
+        "found": true,
+        "answer": "Chưa ai được giao; Nam xin thêm một bạn part-time, nhưng Lan nói để xem lại chi phí, tháng sau tính và hiện giờ chưa quyết.",
+        "citations": [
+          [
+            "m1",
+            47.0,
+            59.1
+          ]
+        ],
+        "answer_ok": true,
+        "citation_ok": true
+      }
+    ]
+  },
+  "usage": {
+    "calls": 54,
+    "input": 36252,
+    "cached": 0,
+    "output": 11719,
+    "embedding": 4606
+  }
+}

@@ -1,7 +1,8 @@
 """Lệnh `meety-bench`: chép lời bộ cuộc họp bằng một hệ thống, rồi chấm điểm.
 
 meety-bench transcribe --system faster-whisper
-meety-bench transcribe --system openai --yes
+meety-bench transcribe --system openai --yes          (tách người nói, dùng mẫu giọng)
+meety-bench transcribe --system openai --model gpt-transcribe --yes
 meety-bench score --write bench/RESULTS.md
 """
 
@@ -26,6 +27,7 @@ from meety.bench.score import aggregate, render_table, score_meeting
 
 DEFAULT_MEETINGS = Path("bench/meetings")
 DEFAULT_RESULTS = Path("bench/results")
+DEFAULT_VOICES = Path("bench/voices")
 PAID_SYSTEMS = {"openai"}
 
 
@@ -36,7 +38,7 @@ def build_transcriber(system: str, model: str | None) -> Transcriber:
 
         key = get_settings().openai_api_key
         return OpenAITranscriber(
-            model=model or "gpt-4o-transcribe",
+            model=model or "gpt-4o-transcribe-diarize",
             api_key=key.get_secret_value() if key else None,
         )
     if system == "faster-whisper":
@@ -46,10 +48,20 @@ def build_transcriber(system: str, model: str | None) -> Transcriber:
     raise ValueError(f"Hệ thống không hỗ trợ: {system}")
 
 
-async def _transcribe_all(transcriber: Transcriber, meetings: list[Meeting], results: Path) -> None:
+def voice_samples(meeting: Meeting, voices: Path) -> dict[str, Path]:
+    """Mẫu giọng của những người có mặt trong cuộc họp (tên lấy từ đáp án)."""
+    names = dict.fromkeys(u.speaker for u in meeting.reference.utterances if u.speaker)
+    return {n: voices / f"{n}.wav" for n in names if (voices / f"{n}.wav").exists()}
+
+
+async def _transcribe_all(
+    transcriber: Transcriber, meetings: list[Meeting], results: Path, voices: Path
+) -> None:
     for meeting in meetings:
         start = time.perf_counter()
-        utterances = await transcriber.transcribe_file(meeting.audio, meeting.reference.language)
+        utterances = await transcriber.transcribe_file(
+            meeting.audio, meeting.reference.language, voice_samples(meeting, voices)
+        )
         elapsed = time.perf_counter() - start
         hypothesis = Hypothesis(
             system=transcriber.name,
@@ -89,7 +101,7 @@ def cmd_transcribe(args: argparse.Namespace) -> int:
     if args.system in PAID_SYSTEMS and not args.yes:
         print("Hệ thống này tính tiền theo phút âm thanh. Chạy lại với --yes để bắt đầu.")
         return 2
-    asyncio.run(_transcribe_all(transcriber, pending, args.results))
+    asyncio.run(_transcribe_all(transcriber, pending, args.results, args.voices))
     return 0
 
 
@@ -131,7 +143,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     t = sub.add_parser("transcribe", help="chép lời các cuộc họp chưa có kết quả")
     t.add_argument("--system", required=True, choices=["openai", "faster-whisper"])
-    t.add_argument("--model", help="tên model; mặc định gpt-4o-transcribe / large-v3")
+    t.add_argument("--model", help="tên model; mặc định gpt-4o-transcribe-diarize / large-v3")
+    t.add_argument("--voices", type=Path, default=DEFAULT_VOICES, help="thư mục mẫu giọng")
     t.add_argument("--only", nargs="+", metavar="MÃ", help="chỉ chép các cuộc họp này")
     t.add_argument("--force", action="store_true", help="chép lại cả cuộc họp đã có kết quả")
     t.add_argument("--yes", action="store_true", help="đồng ý chạy hệ thống tính tiền")

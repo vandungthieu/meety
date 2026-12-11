@@ -1,0 +1,129 @@
+{
+  "meeting_id": "m1",
+  "duration_s": 103.95,
+  "language": "vi",
+  "utterances": [
+    {
+      "speaker": "Lan",
+      "start_s": 0.0,
+      "end_s": 9.4,
+      "text": "Bắt đầu họp tuần nhé. Hôm nay có ba việc: cà phê hạt ở Cầu Giấy, người làm cuối tuần ở Hoàn Kiếm, và giá cold brew."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 9.8,
+      "end_s": 19.3,
+      "text": "Cầu Giấy còn 8,5 kg cà phê hạt thôi, chắc dùng được ba ngày nữa. Em đề xuất đặt luôn 50 kg."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 19.7,
+      "end_s": 28.0,
+      "text": "50 kg nhiều quá, kho Cầu Giấy nhỏ, để lâu hạt mất mùi. Đặt 40 kg thôi."
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 28.4,
+      "end_s": 36.5,
+      "text": "Bên nhà cung cấp vừa báo giá mới là 335.000 một kg, tăng 5.000 so với tháng trước."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 36.9,
+      "end_s": 42.75,
+      "text": "Vâng, vậy em đặt 40 kg giá 335.000, em gửi đơn trước thứ Năm."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 43.15,
+      "end_s": 46.15,
+      "text": "Ok, chốt 40 kg."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 46.55,
+      "end_s": 52.55,
+      "text": "Hoàn Kiếm cuối tuần đông quá, em xin thêm một bạn part-time làm thứ Bảy, Chủ nhật."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 52.95,
+      "end_s": 58.25,
+      "text": "Cái này để chị xem lại chi phí, tháng sau tính, giờ chưa quyết."
+    },
+    {
+      "speaker": "Nam",
+      "start_s": 58.65,
+      "end_s": 60.75,
+      "text": "Dạ."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 61.15,
+      "end_s": 69.8,
+      "text": "Giá cold brew đang 55.000, nhiều quán xung quanh bán 60.000 rồi. Mọi người thấy lên 59.000 được không?"
+    },
+    {
+      "speaker": "Minh",
+      "start_s": 70.2,
+      "end_s": 73.45,
+      "text": "Em thấy được, khách quen chắc không phản ứng gì."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 73.85,
+      "end_s": 81.05,
+      "text": "Nhưng tăng ngay trước Tết thì hơi kỳ, hay áp dụng từ 01/01/2027?"
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 81.45,
+      "end_s": 91.8,
+      "text": "Hợp lý. Chốt cold brew 59.000 từ ngày 01/01/2027. Chị sẽ cập nhật menu và máy tính tiền."
+    },
+    {
+      "speaker": "Phương",
+      "start_s": 92.2,
+      "end_s": 97.3,
+      "text": "À, máy xay ở Cầu Giấy dạo này kêu to, chắc phải có người kiểm tra."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 97.7,
+      "end_s": 101.35,
+      "text": "Ừ, ai đó kiểm tra giúp nhé, tuần này."
+    },
+    {
+      "speaker": "Lan",
+      "start_s": 101.75,
+      "end_s": 103.55,
+      "text": "Hết rồi, cảm ơn mọi người."
+    }
+  ],
+  "numbers": [
+    "8,5",
+    "50",
+    "50",
+    "40",
+    "335.000",
+    "5.000",
+    "40",
+    "335.000",
+    "40",
+    "55.000",
+    "60.000",
+    "59.000",
+    "01/01/2027",
+    "59.000",
+    "01/01/2027"
+  ],
+  "decisions": [
+    "Cầu Giấy đặt 40 kg cà phê hạt, giá 335.000/kg",
+    "Cold brew lên 59.000 từ 01/01/2027"
+  ],
+  "action_items": [
+    "Phương: gửi đơn 40 kg trước thứ Năm",
+    "Lan: cập nhật menu",
+    "Không rõ: kiểm tra máy xay Cầu Giấy, chưa ai nhận"
+  ]
+}

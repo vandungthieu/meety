@@ -26,6 +26,7 @@ from pathlib import Path
 
 from meety.bench.metrics import canonical_number
 from meety.minutes.writer import Line, Minutes, render_text, write_minutes
+from meety.spoken import count_phrase, spoken_clauses, spoken_words
 
 EVAL_DIR = Path("evals/minutes")
 MULTIPLIERS = {"triệu": 1e6, "tr": 1e6, "tỷ": 1e9, "nghìn": 1e3, "ngàn": 1e3, "k": 1e3}
@@ -39,10 +40,20 @@ def _text(value: str) -> str:
     return unicodedata.normalize("NFC", value).casefold()
 
 
+# "40 triệu 200 nghìn" là một số: 40.200.000
+_COMPOUND = re.compile(r"(\d+)\s*(tỷ|triệu)\s+(\d{1,3})\s*(triệu|nghìn|ngàn)(?![^\W\d_])")
+
+
+def _compound(m: re.Match) -> str:
+    total = int(m[1]) * MULTIPLIERS[m[2]] + int(m[3]) * MULTIPLIERS[m[4]]
+    return str(int(total)) if MULTIPLIERS[m[2]] > MULTIPLIERS[m[4]] else m[0]
+
+
 def numbers_in(text: str) -> set[float]:
-    """Giá trị các con số trong văn bản: '3,5 triệu' -> 3500000, '59k' -> 59000, '22h' -> 22."""
+    """Giá trị các con số trong văn bản: '3,5 triệu' -> 3500000, '59k' -> 59000, '22h' -> 22,
+    '40 triệu 200 nghìn' -> 40200000."""
     values = set()
-    for raw, unit in _NUMBER.findall(_text(text)):
+    for raw, unit in _NUMBER.findall(_COMPOUND.sub(_compound, _text(text))):
         value = float(canonical_number(raw)) * MULTIPLIERS.get(unit, 1)
         values.add(round(value, 4))
     return values
@@ -78,9 +89,13 @@ def has(text: str, key: Key) -> bool:
     if isinstance(key, list):
         return any(has(text, k) for k in key)
     number = _as_number(key)
-    if number is not None:
-        return number in numbers_in(text)
-    return _text(key) in _text(text)
+    if number is not None and number in numbers_in(text):
+        return True
+    if number is None and _text(key) in _text(text):
+        return True
+    # cùng con số nhưng viết khác: "31/12" và "31 tháng 12", "3,5 triệu" và "ba phẩy năm triệu"
+    phrase = spoken_words(key)
+    return any(count_phrase(c, phrase) for c in spoken_clauses(text)) if phrase else False
 
 
 def matches(text: str, keys: list[Key]) -> bool:
