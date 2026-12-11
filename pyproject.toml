@@ -26,11 +26,15 @@ meety-sql-evalgen = "meety.agent.evalgen:main"
 meety-minutes-eval = "meety.minutes.eval:main"
 meety-memory-eval = "meety.memory.eval:main"
 meety-process = "meety.pipeline:main"
+meety-meet = "meety.meet.cli:main"
 meety-e2e = "meety.e2e:main"
 
 [project.optional-dependencies]
 whisper = [
     "faster-whisper>=1.1",
+]
+meet = [
+    "playwright>=1.49",
 ]
 
 [dependency-groups]

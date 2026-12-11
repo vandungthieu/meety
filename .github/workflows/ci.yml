@@ -30,14 +30,17 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: uv sync --locked
+        run: |
+          uv sync --locked --extra meet
+          uv run playwright install --with-deps chromium
 
       - name: Lint
         run: |
           uv run ruff check .
           uv run ruff format --check .
 
-      # Test có Postgres: nạp dữ liệu giả lập, chạy 30 câu SQL đáp án, kiểm user chỉ đọc
+      # Test có Postgres: nạp dữ liệu giả lập, chạy 30 câu SQL đáp án, kiểm user chỉ đọc.
+      # Test thu âm WebRTC và luồng bot Meet chạy trong Chromium thật (không cần Google Meet).
       - name: Test
         run: uv run pytest
         env:

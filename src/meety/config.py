@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     # mẫu giọng từng người (<tên>.wav, 2–10 giây) để bộ chép lời gắn đúng tên người nói
     voices_dir: Path = Path("data/voices")
     recordings_dir: Path = Path("recordings")
+    # profile Chrome của bot Meet (đăng nhập tài khoản Google riêng của bot); không vào git
+    meet_profile_dir: Path = Path("data/meet_profile")
     recording_retention_days: int = 7
 
 

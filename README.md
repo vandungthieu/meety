@@ -2,7 +2,7 @@
 
 Trợ lý AI dự họp Google Meet cho tiếng Việt: chép lời, trả lời bằng dữ liệu, biên bản có số liệu đúng.
 
-> **Trạng thái:** chạy được trọn luồng từ file ghi âm: chép lời có tách người nói → biên bản → trí nhớ giữa các cuộc họp có trích dẫn đúng giây, cùng agent trả lời bằng dữ liệu (Text-to-SQL) và trang demo. Bot tự vào Meet và trả lời bằng giọng nói chưa làm.
+> **Trạng thái:** chạy được trọn luồng từ file ghi âm: chép lời có tách người nói → biên bản → trí nhớ giữa các cuộc họp có trích dẫn đúng giây, cùng agent trả lời bằng dữ liệu (Text-to-SQL) và trang demo. Bot vào Google Meet đã viết xong, đang chờ thử trên cuộc họp thật. Trả lời bằng giọng nói trong họp chưa làm.
 
 ## Meety sẽ làm gì
 
@@ -181,6 +181,29 @@ uv run meety-process cuoc_hop.wav --title "Họp tuần" --date 2026-12-14 --spe
 
 `gpt-4o-transcribe-diarize` và `gpt-4o-mini-tts` đã được OpenAI báo ngừng (26/02/2027 và 06/01/2027); khi có mô hình thay thế tách được người nói thì đổi `MEETY_ASR_MODEL` và chạy lại bộ đo.
 
+## Bot dự họp Google Meet
+
+`meety-meet join <link>` mở Chrome bằng tài khoản Google riêng của bot, xin vào họp, gửi lời báo đang ghi âm vào khung chat, ghi âm cả cuộc họp, rồi tự rời khi cuộc họp kết thúc, im lặng quá 5 phút hoặc khi bạn bấm Ctrl+C. Ghi âm đi tiếp vào luồng phía trên: chép lời, biên bản, trí nhớ.
+
+- **Thu âm ngay trong trang** ([capture.js](src/meety/meet/capture.js)): script chèn vào trang trước khi Meet chạy, móc vào `RTCPeerConnection` để lấy từng luồng giọng nói gửi tới bot, trộn lại và ghi bằng `MediaRecorder` (webm/opus 32 kbps, khoảng 14 MB một giờ). Không cần thiết bị âm thanh ảo hay thu tiếng loa. Mỗi giây một đoạn được gửi về Python và ghi nối vào file, nên trình duyệt có sập thì phần đã ghi vẫn còn.
+- **Không đụng micrô, camera của máy**: mọi hộp thoại xin quyền bị từ chối, tiếng họp không phát ra loa.
+- **Đăng nhập**: Google hay chặn đăng nhập từ trình duyệt bị điều khiển, nên `meety-meet login` mở Chrome thường với profile riêng của bot để bạn tự đăng nhập; bot dùng lại profile đó.
+- **Vì sao không dùng API chính thức**: Meet Media API (lấy âm thanh trực tiếp) chỉ có bản thử nghiệm, đã đóng đăng ký và được báo sẽ ngừng; Meet REST API chỉ trả bản ghi sau họp và cần Workspace trả phí.
+
+Giới hạn và rủi ro:
+
+- Google lọc bot ở phòng chờ: người không có trong lời mời dễ bị xếp vào hàng "đáng ngờ" và bị từ chối nếu chủ phòng không tự cho vào. Hãy mời email của bot vào lịch họp.
+- Tài khoản bot có thể bị Google khoá. Dùng tài khoản riêng cho bot, không dùng tài khoản chính.
+- Giao diện Meet đổi thường xuyên: mọi chữ trên nút mà bot dựa vào nằm ở `TEXT` trong [bot.py](src/meety/meet/bot.py) (tiếng Anh và tiếng Việt). Nên đặt ngôn ngữ tài khoản bot là English.
+- Test chạy trong Chromium thật nhưng trên trang giả: kiểm được việc thu âm WebRTC (file có tiếng, không im lặng) và luồng vào họp, báo ghi âm, rời họp; không thay được việc thử trên Meet thật.
+
+```bash
+uv sync --extra meet
+uv run playwright install chromium     # cho test; bot dùng Chrome cài sẵn trên máy
+uv run meety-meet login                # tự đăng nhập tài khoản Google của bot
+uv run meety-meet join https://meet.google.com/abc-defg-hij --title "Họp tuần" --speakers Lan Minh --yes
+```
+
 ## Công nghệ dự kiến
 
 Python, FastAPI, Playwright, OpenAI Realtime / faster-whisper, LangGraph, PostgreSQL + pgvector, Docker Compose, GitHub Actions.
@@ -189,7 +212,7 @@ Python, FastAPI, Playwright, OpenAI Realtime / faster-whisper, LangGraph, Postgr
 
 ```
 src/meety/
-  meet/     vào họp, bắt âm thanh
+  meet/     bot vào Google Meet, thu âm WebRTC trong trang
   asr/      chép lời trực tiếp và chép lại
   agent/    trả lời: agent LangGraph, kiểm tra và chạy SQL, bộ chấm
   minutes/  biên bản sau họp và bộ chấm
