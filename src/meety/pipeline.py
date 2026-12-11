@@ -15,7 +15,7 @@ import re
 import sys
 import unicodedata
 import uuid
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -41,6 +41,10 @@ class ProcessedMeeting:
 
     def text(self) -> str:
         return render_text(self.title, self.held_on, self.minutes)
+
+
+# gọi khi xong một cuộc họp (đã lưu biên bản), ví dụ để gửi biên bản đi
+OnDone = Callable[[ProcessedMeeting], Awaitable[None]]
 
 
 def new_meeting_id(held_on: date) -> str:
@@ -104,6 +108,7 @@ async def process_recording(
     terms: list[Term] | None = None,
     meeting_id: str | None = None,
     on_step: Callable[[str], None] | None = None,
+    on_done: OnDone | None = None,
 ) -> ProcessedMeeting:
     meeting_id = meeting_id or new_meeting_id(held_on)
     step = on_step or (lambda _: None)
@@ -114,7 +119,15 @@ async def process_recording(
     if not utterances:
         raise ValueError("Không chép được lời nào từ ghi âm.")
     return await finish_meeting(
-        meeting_id, title, held_on, utterances, llm, store, audio_path=str(audio), on_step=step
+        meeting_id,
+        title,
+        held_on,
+        utterances,
+        llm,
+        store,
+        audio_path=str(audio),
+        on_step=step,
+        on_done=on_done,
     )
 
 
@@ -127,8 +140,10 @@ async def finish_meeting(
     store: MemoryStore,
     audio_path: str | None = None,
     on_step: Callable[[str], None] | None = None,
+    on_done: OnDone | None = None,
 ) -> ProcessedMeeting:
-    """Phần sau khi đã có bản chép lời: viết biên bản, lưu vào trí nhớ."""
+    """Phần sau khi đã có bản chép lời: viết biên bản, lưu vào trí nhớ, rồi gọi `on_done`
+    (ví dụ gửi biên bản qua Telegram: `meety.telegram.minutes_notifier()`)."""
     step = on_step or (lambda _: None)
     step("writing")
     lines = [Line(u.speaker, u.text) for u in utterances]
@@ -138,7 +153,10 @@ async def finish_meeting(
     await asyncio.to_thread(store.setup)
     await asyncio.to_thread(store.add_meeting, meeting_id, title, held_on, utterances)
     await asyncio.to_thread(store.save_minutes, meeting_id, minutes.model_dump(), audio_path)
-    return ProcessedMeeting(meeting_id, title, held_on, utterances, minutes)
+    result = ProcessedMeeting(meeting_id, title, held_on, utterances, minutes)
+    if on_done is not None:
+        await on_done(result)
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -161,6 +179,7 @@ def main(argv: list[str] | None = None) -> int:
     from meety.config import get_settings
     from meety.glossary import load_terms
     from meety.memory.store import OpenAIEmbedder
+    from meety.telegram import minutes_notifier
 
     settings = get_settings()
     key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else None
@@ -178,6 +197,7 @@ def main(argv: list[str] | None = None) -> int:
             terms=load_terms(settings.database_url),
             meeting_id=args.id,
             on_step=lambda s: print(f"  ... {s}"),
+            on_done=minutes_notifier(settings),
         )
     )
     print(f"\nĐã lưu cuộc họp {result.meeting_id}, {len(result.utterances)} lượt nói.\n")

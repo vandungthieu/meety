@@ -15,6 +15,7 @@ dependencies = [
     "langgraph>=0.4",
     "openai>=1.50",
     "python-multipart>=0.0.20",
+    "python-telegram-bot>=21",
 ]
 
 [project.scripts]
@@ -28,6 +29,7 @@ meety-memory-eval = "meety.memory.eval:main"
 meety-process = "meety.pipeline:main"
 meety-meet = "meety.meet.cli:main"
 meety-e2e = "meety.e2e:main"
+meety-telegram = "meety.telegram.bot:main"
 
 [project.optional-dependencies]
 whisper = [

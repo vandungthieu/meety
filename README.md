@@ -2,7 +2,7 @@
 
 Trợ lý AI dự họp Google Meet cho tiếng Việt: chép lời, trả lời bằng dữ liệu, biên bản có số liệu đúng.
 
-> **Trạng thái:** chạy được trọn luồng từ file ghi âm: chép lời có tách người nói → biên bản → trí nhớ giữa các cuộc họp có trích dẫn đúng giây, cùng agent trả lời bằng dữ liệu (Text-to-SQL) và trang demo. Bot vào Google Meet đã viết xong, đang chờ thử trên cuộc họp thật. Trả lời bằng giọng nói trong họp chưa làm.
+> **Trạng thái:** chạy được trọn luồng từ file ghi âm: chép lời có tách người nói → biên bản → trí nhớ giữa các cuộc họp có trích dẫn đúng giây, cùng agent trả lời bằng dữ liệu (Text-to-SQL), trang demo và bot Telegram. Bot vào Google Meet đã viết xong, đang chờ thử trên cuộc họp thật. Trả lời bằng giọng nói trong họp chưa làm.
 
 ## Meety sẽ làm gì
 
@@ -204,9 +204,28 @@ uv run meety-meet login                # tự đăng nhập tài khoản Google 
 uv run meety-meet join https://meet.google.com/abc-defg-hij --title "Họp tuần" --speakers Lan Minh --yes
 ```
 
+## Telegram
+
+Bot Telegram để hỏi Meety ngoài cuộc họp và nhận biên bản ngay khi xử lý xong ([telegram/](src/meety/telegram)). Bot chạy long polling, không cần địa chỉ công khai.
+
+1. Trong Telegram, nhắn [@BotFather](https://t.me/BotFather) lệnh `/newbot`, đặt tên, nhận token.
+2. Điền vào `.env` (không commit file này):
+   - `MEETY_TELEGRAM_BOT_TOKEN`: token vừa nhận.
+   - `MEETY_TELEGRAM_CHAT_IDS`: các chat được dùng bot, cách nhau bằng dấu phẩy (nhóm có mã âm). Chưa biết mã thì chạy bot, nhắn `/start`: bot từ chối và báo mã chat của bạn.
+3. `uv run meety-telegram`
+
+| Lệnh | Việc |
+|---|---|
+| `/hoi <câu hỏi>` | hỏi về các cuộc họp trước, trả lời kèm nguồn (cuộc họp, đúng giây) |
+| `/so <câu hỏi>` | hỏi số liệu kinh doanh, kèm bảng ngắn (Text-to-SQL, chỉ đọc) |
+| `/hop` | các cuộc họp gần đây và mã |
+| `/bienban <mã>` | biên bản một cuộc họp |
+
+Bot chỉ trả lời các chat trong danh sách vì có dữ liệu công ty và mỗi câu hỏi tốn tiền gọi mô hình; danh sách trống thì từ chối hết. Khi đã có token và danh sách chat, `meety-process` và trang demo tự gửi biên bản tới các chat đó sau mỗi cuộc họp; gửi lỗi chỉ ghi log, cuộc họp vẫn được lưu. Bot Google Meet (`meety-meet join ... --yes`) xử lý ghi âm qua `meety-process` nên cũng tự gửi biên bản; luồng khác gọi `finish_meeting(..., on_done=minutes_notifier())`.
+
 ## Công nghệ dự kiến
 
-Python, FastAPI, Playwright, OpenAI Realtime / faster-whisper, LangGraph, PostgreSQL + pgvector, Docker Compose, GitHub Actions.
+Python, FastAPI, python-telegram-bot, Playwright, OpenAI Realtime / faster-whisper, LangGraph, PostgreSQL + pgvector, Docker Compose, GitHub Actions.
 
 ## Cấu trúc thư mục
 
@@ -219,6 +238,7 @@ src/meety/
   company/  schema và dữ liệu chuỗi cà phê giả lập
   memory/   trí nhớ cuộc họp: lưu, tìm kết hợp, trả lời có trích dẫn, bộ chấm
   api/      FastAPI và trang demo
+  telegram/ bot Telegram: hỏi đáp, gửi biên bản sau họp
   bench/    chỉ số chấm chép lời (WER, số liệu đúng), tạo ghi âm giả
   pipeline.py  luồng ghi âm → chép lời → biên bản → trí nhớ
   glossary.py  sửa tên riêng chép sai dấu

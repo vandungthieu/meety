@@ -4,6 +4,7 @@ import unicodedata
 import wave
 from datetime import date
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
@@ -222,3 +223,7 @@ def test_api_upload_then_read_and_ask(store, tmp_path):
 
     answer = client.post("/ask", json={"question": "Láng Hạ nhập bao nhiêu cà phê?"}).json()
     assert answer["found"] and answer["citations"][0]["label"]
+
+    # mỗi lần chạy tạo một mã cuộc họp mới: xoá đi để database test không phình dần
+    with psycopg.connect(store.conninfo) as conn:
+        conn.execute("DELETE FROM bot.meetings WHERE id = %s", (job["meeting_id"],))
