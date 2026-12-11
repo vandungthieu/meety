@@ -77,9 +77,12 @@ class FakeLLM:
 
     def __init__(self) -> None:
         self.calls = 0
+        self.plans: list[str] = []
 
     def complete(self, system, user, *, json_mode=False):
         self.calls += 1
+        if "chuẩn bị tìm kiếm" in system:
+            self.plans.append(user)
         if "thư ký" in system:
             return json.dumps({
                 "decisions": ["Nhập 40 kg cà phê hạt cho Láng Hạ"],
@@ -329,3 +332,13 @@ def test_failed_notify_does_not_break_pipeline(store, tmp_path):
     )
     assert result.meeting_id == "tg-broken"
     assert store.get_meeting("tg-broken")["minutes"]
+
+
+def test_hoi_follow_up_remembers_chat_and_moi_forgets(services):
+    chat(services, "/hoi Láng Hạ nhập bao nhiêu cà phê hạt?", "/hoi Giá bao nhiêu?")
+    assert "Người dùng: Láng Hạ nhập bao nhiêu cà phê hạt?" in services.llm.plans[1]
+    chat(services, "/hoi Giá bao nhiêu?", chat_id=GROUP)  # chat khác: không thấy lịch sử
+    assert "Lịch sử" not in services.llm.plans[2]
+    fake = chat(services, "/moi", "/hoi Giá bao nhiêu?")
+    assert fake.texts()[0] == "Đã bắt đầu cuộc trò chuyện mới."
+    assert "Lịch sử" not in services.llm.plans[3]

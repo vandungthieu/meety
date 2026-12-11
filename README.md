@@ -104,7 +104,8 @@ Hỏi lại các cuộc họp trước, trả lời kèm trích dẫn cuộc h�
 
 - **Lưu trữ** ([store.py](src/meety/memory/store.py)): bản chép lời chia thành đoạn 3 lượt nói, gối nhau 1 lượt; mỗi đoạn kèm tiêu đề và ngày họp, lưu trong Postgres với embedding (pgvector, `text-embedding-3-small`) và chỉ mục từ khoá (tsvector trên chữ đã bỏ dấu, bỏ âm tiết phổ biến).
 - **Tìm kiếm**: theo ý nghĩa, theo từ khoá, hoặc kết hợp hai cách bằng Reciprocal Rank Fusion; lọc được theo khoảng ngày họp.
-- **Agent** ([agent.py](src/meety/memory/agent.py)): (1) mô hình viết câu tìm kiếm và khoảng ngày ("tuần trước" lấy từ các mốc tính sẵn bằng code); (2) tìm 6 đoạn; (3) trả lời chỉ dựa trên các đoạn, kèm số thứ tự đoạn đã dùng làm trích dẫn. Không thấy thì nói không có; lọc ngày ra rỗng thì tìm lại không lọc.
+- **Agent** ([agent.py](src/meety/memory/agent.py), graph LangGraph): (1) mô hình đọc câu hỏi cùng lịch sử trò chuyện, viết lại câu cụt thành câu đầy đủ ("Còn Cầu Giấy?" → "Doanh thu tháng 11 của Cầu Giấy là bao nhiêu?"), viết câu tìm kiếm và khoảng ngày ("tuần trước" lấy từ các mốc tính sẵn bằng code); (2) tìm 6 đoạn; (3) trả lời câu đã viết lại, chỉ dựa trên các đoạn, kèm số thứ tự đoạn đã dùng làm trích dẫn. Không thấy thì nói không có; lọc ngày ra rỗng thì tìm lại không lọc.
+- **Nhớ cuộc trò chuyện**: lịch sử mỗi cuộc trò chuyện (một chat Telegram, một phiên trên trang demo) được checkpointer `PostgresSaver` của LangGraph lưu trong Postgres, khởi động lại vẫn nhớ. Bước (1) nhận 4 lượt gần nhất; dài hơn 6 lượt thì các lượt cũ được tóm tắt (một lời gọi mô hình). Hỏi nối tiếp không tốn thêm lời gọi nào: việc viết lại câu hỏi gộp vào bước lập kế hoạch tìm kiếm sẵn có. Telegram có `/moi`, trang demo có nút "Cuộc trò chuyện mới" để bắt đầu lại.
 
 Bộ chấm ([24 câu](evals/memory/questions.json) trên 6 cuộc họp của phần biên bản, gồm câu cần ghép hai cuộc họp, câu lọc "tuần trước", và 3 câu không có trong các cuộc họp):
 
@@ -112,6 +113,19 @@ Bộ chấm ([24 câu](evals/memory/questions.json) trên 6 cuộc họp của p
 | --- | ---: | ---: | ---: | ---: |
 | v1 | 100% | 95% | 95% | 100% |
 | v2 | 98% | 98% | 98% | 100% |
+| v3 (nhớ cuộc trò chuyện, 1 lượt) | 100% | 100% | 100% | 100% |
+
+Hỏi nối tiếp ([10 hội thoại, 29 lượt](evals/memory/conversations.json)): lượt đầu hỏi đầy đủ, các lượt sau hỏi cụt ("Giá bao nhiêu?", "Còn Hoàn Kiếm thì sao?", "Từ khi nào?", "Ai lo vụ sửa máy?"). Câu trả lời liệt kê mọi con số trong các cuộc họp không được tính đúng (`not_keys`).
+
+| Agent (gpt-6-luna, 1 lượt) | Lượt nối tiếp: trả lời đúng | Trích dẫn đúng | Lượt đầu: trả lời đúng |
+| --- | ---: | ---: | ---: |
+| v2 (mỗi câu đứng riêng) | 79% | 84% | 89% |
+| v3 (nhớ cuộc trò chuyện) | **100%** | **100%** | 100% |
+
+- Không có ngữ cảnh, v2 vẫn đúng 79% câu nối tiếp vì kho nhỏ, nhiều chuyện chỉ xuất hiện một lần ("Sửa hết bao nhiêu?" chỉ có một chỗ nói về sửa). Bộ đầu tiên (21 lượt) cho v2 tới 86% vì một câu trả lời "kể hết mọi mức giá" vẫn được tính đúng; đã thêm `not_keys` và 3 hội thoại có câu cụt thật sự mơ hồ.
+- v2 sai ở đúng những chỗ cần ngữ cảnh: "Còn Hoàn Kiếm thì sao?" trả lời về món mới thay vì doanh thu, "Láng Hạ thì được bao nhiêu?" trả lời tiền sửa máy thay vì số kg cà phê Tết.
+- v3 cũng thêm quy tắc "trả lời đúng điều được hỏi, không kể thêm con số khác". Mỗi bản mới chạy 1 lượt trên kho 6 cuộc họp: 100% là trên bộ đề nhỏ, chưa phải bằng chứng chắc.
+- Bộ chấm trí nhớ chạy trên database riêng `meety_eval`, không ghi đè dữ liệu demo.
 
 - v1 sai câu "Ai nhận kiểm tra máy xay?": trả lời đúng ý "chưa ai nhận" nhưng đánh dấu là không tìm thấy. v2 thêm quy tắc "chưa ai nhận, chưa quyết cũng là câu trả lời".
 - v2 sai 1/2 lượt câu "Giá nhập cà phê hạt": mô hình viết câu tìm "giá nhập cà phê hạt", trùng với quá nhiều đoạn có "cà phê hạt", nên đoạn báo giá "335.000 một kg" rơi khỏi top 6. Kết quả tìm kiếm phụ thuộc vào cách mô hình viết lại câu hỏi.
@@ -121,7 +135,7 @@ Bộ chấm ([24 câu](evals/memory/questions.json) trên 6 cuộc họp của p
 ```bash
 uv run meety-memory-eval index --yes       # nạp 6 cuộc họp (embedding)
 uv run meety-memory-eval retrieval --yes   # so ba cách tìm
-uv run meety-memory-eval run --yes         # hỏi agent và chấm
+uv run meety-memory-eval run --yes         # hỏi agent (câu đơn và hội thoại nối tiếp) và chấm
 ```
 
 ## Từ ghi âm đến biên bản (luồng đầu-cuối)
@@ -216,7 +230,8 @@ Bot Telegram để hỏi Meety ngoài cuộc họp và nhận biên bản ngay k
 
 | Lệnh | Việc |
 |---|---|
-| `/hoi <câu hỏi>` | hỏi về các cuộc họp trước, trả lời kèm nguồn (cuộc họp, đúng giây) |
+| `/hoi <câu hỏi>` | hỏi về các cuộc họp trước, trả lời kèm nguồn (cuộc họp, đúng giây); hỏi nối tiếp được ("/hoi còn Cầu Giấy thì sao?") |
+| `/moi` | quên các câu hỏi trước, bắt đầu cuộc trò chuyện mới |
 | `/so <câu hỏi>` | hỏi số liệu kinh doanh, kèm bảng ngắn (Text-to-SQL, chỉ đọc) |
 | `/hop` | các cuộc họp gần đây và mã |
 | `/bienban <mã>` | biên bản một cuộc họp |

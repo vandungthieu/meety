@@ -43,7 +43,8 @@ from meety.telegram.notify import MAX_MESSAGE, bot_token, send_text
 log = logging.getLogger(__name__)
 
 COMMANDS = [
-    ("hoi", "Hỏi về các cuộc họp trước"),
+    ("hoi", "Hỏi về các cuộc họp trước (hỏi nối tiếp được)"),
+    ("moi", "Bắt đầu cuộc trò chuyện mới"),
     ("so", "Hỏi số liệu kinh doanh"),
     ("hop", "Các cuộc họp gần đây"),
     ("bienban", "Biên bản một cuộc họp: /bienban <mã>"),
@@ -52,6 +53,8 @@ HELP = """Meety: trợ lý họp của Cà Phê Mây.
 
 /hoi <câu hỏi>: hỏi về các cuộc họp trước
   ví dụ: /hoi Tuần trước chốt nhập bao nhiêu cà phê hạt cho Cầu Giấy?
+  rồi hỏi tiếp: /hoi Giá một kg bao nhiêu?
+/moi: quên các câu hỏi trước, bắt đầu cuộc trò chuyện mới
 /so <câu hỏi>: hỏi số liệu kinh doanh
   ví dụ: /so Doanh thu tuần trước của từng cửa hàng?
 /hop: các cuộc họp gần đây
@@ -76,7 +79,10 @@ class BotServices:
     chat_ids: frozenset[int]
     reader_url: str | None = None
     today: date | None = None
+    # lưu lịch sử trò chuyện của mỗi chat trong Postgres; None: chỉ nhớ trong bộ nhớ tiến trình
+    checkpoint_url: str | None = None
     _sql_agent: Any = field(default=None, repr=False)
+    _memory_agent: Any = field(default=None, repr=False)
     _store_ready: bool = field(default=False, repr=False)
 
     def sql_agent(self):
@@ -87,9 +93,14 @@ class BotServices:
         return self._sql_agent
 
     def memory_agent(self):
-        from meety.memory.agent import MemoryAgent
+        if self._memory_agent is None:
+            from meety.memory.agent import MemoryAgent, postgres_checkpointer
 
-        return MemoryAgent(self.llm, self.store)
+            checkpointer = (
+                postgres_checkpointer(self.checkpoint_url) if self.checkpoint_url else None
+            )
+            self._memory_agent = MemoryAgent(self.llm, self.store, checkpointer=checkpointer)
+        return self._memory_agent
 
     def ready_store(self) -> MemoryStore:
         """Kho trí nhớ, tạo bảng ở lần dùng đầu (database mới chưa có bảng nào)."""
@@ -110,10 +121,16 @@ def default_services(settings: Settings) -> BotServices:
         chat_ids=frozenset(settings.telegram_chat_ids),
         reader_url=settings.reader_database_url,
         today=settings.today,
+        checkpoint_url=settings.database_url,
     )
 
 
 # --- định dạng câu trả lời ---------------------------------------------------------------
+
+
+def thread_id(chat_id: int) -> str:
+    """Mỗi chat Telegram là một cuộc trò chuyện: hỏi nối tiếp trong cùng chat."""
+    return f"tg-{chat_id}"
 
 
 def format_memory(answer: MemoryAnswer) -> str:
@@ -230,8 +247,15 @@ def build_application(
             return
         await _typing(update, context)
         await asyncio.to_thread(services.ready_store)
-        answer = await asyncio.to_thread(services.memory_agent().ask, question, services.today)
+        agent = await asyncio.to_thread(services.memory_agent)
+        thread = thread_id(update.effective_chat.id)
+        answer = await asyncio.to_thread(agent.ask, question, services.today, thread)
         await send_text(context.bot, update.effective_chat.id, format_memory(answer))
+
+    async def moi(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        agent = await asyncio.to_thread(services.memory_agent)
+        await asyncio.to_thread(agent.forget, thread_id(update.effective_chat.id))
+        await update.effective_message.reply_text("Đã bắt đầu cuộc trò chuyện mới.")
 
     async def so(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         question = _question(context)
@@ -276,6 +300,7 @@ def build_application(
     app.add_handler(TypeHandler(Update, guard), group=-1)
     app.add_handler(CommandHandler(["start", "help"], help_cmd))
     app.add_handler(CommandHandler("hoi", hoi))
+    app.add_handler(CommandHandler("moi", moi))
     app.add_handler(CommandHandler("so", so))
     app.add_handler(CommandHandler("hop", hop))
     app.add_handler(CommandHandler("bienban", bienban))

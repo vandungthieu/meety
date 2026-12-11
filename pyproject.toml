@@ -16,6 +16,7 @@ dependencies = [
     "openai>=1.50",
     "python-multipart>=0.0.20",
     "python-telegram-bot>=21",
+    "langgraph-checkpoint-postgres>=2",
 ]
 
 [project.scripts]

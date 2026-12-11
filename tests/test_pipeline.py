@@ -137,6 +137,8 @@ class FakeLLM:
                 "to_verify": [],
             })  # fmt: skip
         if "chuẩn bị tìm kiếm" in system:
+            if hasattr(self, "plans"):
+                self.plans.append(user)
             return json.dumps({"query": "cà phê hạt Láng Hạ", "date_from": None, "date_to": None})
         return json.dumps({"found": True, "answer": "Láng Hạ nhập 40 kg.", "sources": [1]})
 
@@ -223,6 +225,16 @@ def test_api_upload_then_read_and_ask(store, tmp_path):
 
     answer = client.post("/ask", json={"question": "Láng Hạ nhập bao nhiêu cà phê?"}).json()
     assert answer["found"] and answer["citations"][0]["label"]
+
+    # cùng thread_id: câu sau thấy câu trước; không có thread_id: hỏi riêng
+    llm = services.llm
+    llm.plans = []
+    body = {"question": "Láng Hạ nhập bao nhiêu?", "thread_id": "web-test"}
+    client.post("/ask", json=body)
+    client.post("/ask", json={"question": "Giá bao nhiêu?", "thread_id": "web-test"})
+    client.post("/ask", json={"question": "Giá bao nhiêu?"})
+    assert "Người dùng: Láng Hạ nhập bao nhiêu?" in llm.plans[1]
+    assert "Lịch sử" not in llm.plans[2]
 
     # mỗi lần chạy tạo một mã cuộc họp mới: xoá đi để database test không phình dần
     with psycopg.connect(store.conninfo) as conn:

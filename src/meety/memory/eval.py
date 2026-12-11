@@ -9,21 +9,25 @@
 Thời gian từng lượt nói được dựng từ độ dài câu (khoảng 14 ký tự mỗi giây), vì cuộc họp giả
 không có ghi âm.
 
-    meety-memory-eval index --yes        nạp 6 cuộc họp vào kho (embedding)
+    meety-memory-eval index --yes        nạp 6 cuộc họp vào database meety_eval (embedding)
     meety-memory-eval retrieval --yes    so ba cách tìm, k = 3 và 6
-    meety-memory-eval run --yes          hỏi agent mọi câu và chấm
+    meety-memory-eval run --yes          hỏi agent mọi câu (đơn và hội thoại nối tiếp) và chấm
 """
 
 import argparse
 import contextlib
+import inspect
 import json
 import sys
+import uuid
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
+import psycopg
+
 from meety.memory.store import Embedder, Hit, MemoryStore, Utterance
-from meety.minutes.eval import load_meetings, matches
+from meety.minutes.eval import has, load_meetings, matches
 
 EVAL_DIR = Path("evals/memory")
 MEETINGS = Path("evals/minutes/meetings.json")
@@ -38,6 +42,7 @@ class Question:
     keys: list = field(default_factory=list)
     all_gold: bool = False
     expect: str = "found"
+    not_keys: list = field(default_factory=list)
 
 
 def load_questions(path: Path = EVAL_DIR / "questions.json") -> tuple[date, list[Question]]:
@@ -76,7 +81,9 @@ def judge(q: Question, found: bool, answer: str, citations: list[Hit]) -> dict:
     if q.expect == "not_found":
         return {"answer_ok": not found, "citation_ok": None}
     return {
-        "answer_ok": found and matches(answer, q.keys),
+        "answer_ok": found
+        and matches(answer, q.keys)
+        and not any(has(answer, k) for k in q.not_keys),
         "citation_ok": any(_covers(c, g) for c in citations for g in q.gold),
     }
 
@@ -120,6 +127,62 @@ def summary_line(s: dict) -> str:
     )
 
 
+@dataclass(frozen=True)
+class Conversation:
+    id: str
+    turns: list[Question]
+
+
+def load_conversations(path: Path = EVAL_DIR / "conversations.json") -> list[Conversation]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return [
+        Conversation(
+            c["id"],
+            [Question(id=f"{c['id']}.{i}", **t) for i, t in enumerate(c["turns"], start=1)],
+        )
+        for c in data["conversations"]
+    ]
+
+
+def summarize_turns(records: list[dict]) -> dict:
+    """Điểm hội thoại, tách lượt đầu (hỏi đầy đủ) và lượt nối tiếp (hỏi cụt)."""
+    first = [r for r in records if r["turn"] == 1]
+    follow = [r for r in records if r["turn"] > 1]
+    return {"first": summarize(first), "follow_up": summarize(follow), "all": summarize(records)}
+
+
+def eval_database_url(admin_url: str, name: str = "meety_eval") -> str:
+    """Database riêng cho bộ chấm trí nhớ: nạp lại 6 cuộc họp viết tay không đụng tới dữ liệu
+    demo (cuộc họp từ ghi âm, biên bản) trong database chính."""
+    from psycopg import sql
+    from psycopg.conninfo import conninfo_to_dict, make_conninfo
+
+    with psycopg.connect(admin_url, autocommit=True) as conn:
+        exists = conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,)).fetchone()
+        if exists is None:
+            conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    return make_conninfo(**(conninfo_to_dict(admin_url) | {"dbname": name}))
+
+
+def _record(q: Question, a, run: int, **extra) -> dict:
+    verdict = judge(q, a.found, a.answer, a.citations)
+    return {
+        "id": q.id, "run": run, **extra, "expect": q.expect, "question": q.question,
+        "found": a.found, "answer": a.answer,
+        "citations": [[c.meeting_id, c.first_idx, c.last_idx, c.start_s] for c in a.citations],
+        "standalone": a.standalone, "query": a.query,
+        "date_from": str(a.date_from) if a.date_from else None,
+        "date_to": str(a.date_to) if a.date_to else None,
+        "retrieved": retrieved(q, a.hits) if q.expect == "found" else None,
+        **verdict,
+    }  # fmt: skip
+
+
+def _report(record: dict, a) -> None:
+    if not record["answer_ok"] or record["citation_ok"] is False:
+        print(f"  {record['id']}#{record['run']} SAI: {a.text()}")
+
+
 def main(argv: list[str] | None = None) -> int:
     with contextlib.suppress(AttributeError, ValueError, OSError):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -133,6 +196,12 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--model", help="mặc định MEETY_LLM_MODEL")
             p.add_argument("--label")
             p.add_argument("--repeat", type=int, default=1)
+            p.add_argument(
+                "--set",
+                choices=["questions", "conversations", "all"],
+                default="all",
+                help="câu hỏi đơn (24), hội thoại hỏi nối tiếp (7), hay cả hai",
+            )
     args = parser.parse_args(argv)
     if not args.yes:
         print("Lệnh này gọi API (embedding / mô hình). Chạy lại với --yes.")
@@ -144,54 +213,71 @@ def main(argv: list[str] | None = None) -> int:
     settings = get_settings()
     key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else None
     embedder = OpenAIEmbedder(api_key=key)
-    store = MemoryStore(settings.database_url, embedder)
+    store = MemoryStore(eval_database_url(settings.database_url), embedder)
     today, questions = load_questions(args.eval_dir / "questions.json")
 
-    if args.command == "index":
-        print(f"Đã nạp {index_meetings(store)} đoạn từ 6 cuộc họp.")
-    elif args.command == "retrieval":
+    store.setup()
+    if args.command == "index" or not store.list_meetings():
+        print(f"Đã nạp {index_meetings(store)} đoạn từ 6 cuộc họp vào database meety_eval.")
+    if args.command == "retrieval":
         table = cmd_retrieval(store, embedder, questions)
         (args.eval_dir / "retrieval.json").write_text(
             json.dumps(table, indent=2) + "\n", encoding="utf-8"
         )
-    else:
-        from meety.agent.llm import OpenAIChat
-        from meety.memory.agent import MemoryAgent
+    if args.command != "run":
+        return 0
 
-        model = args.model or settings.llm_model
-        llm = OpenAIChat(model, api_key=key)
-        agent = MemoryAgent(llm, store)
+    from meety.agent.llm import OpenAIChat
+    from meety.memory.agent import MemoryAgent
+
+    model = args.model or settings.llm_model
+    llm = OpenAIChat(model, api_key=key)
+    agent = MemoryAgent(llm, store)
+    remembers = "thread_id" in inspect.signature(agent.ask).parameters
+    name = f"{model}@{args.label}" if args.label else model
+    results = args.eval_dir / "results"
+
+    def save(path: Path, payload: dict) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+        path.write_text(text, encoding="utf-8")
+        print(f"Đã ghi {path}")
+
+    if args.set in ("questions", "all"):
         records = []
         for run in range(1, args.repeat + 1):
             for q in questions:
                 a = agent.ask(q.question, today=today)
-                verdict = judge(q, a.found, a.answer, a.citations)
-                records.append({
-                    "id": q.id, "run": run, "expect": q.expect, "question": q.question,
-                    "found": a.found, "answer": a.answer,
-                    "citations": [
-                        [c.meeting_id, c.first_idx, c.last_idx, c.start_s] for c in a.citations
-                    ],
-                    "query": a.query, "date_from": str(a.date_from) if a.date_from else None,
-                    "date_to": str(a.date_to) if a.date_to else None,
-                    "retrieved": retrieved(q, a.hits) if q.expect == "found" else None,
-                    **verdict,
-                })  # fmt: skip
-                if not verdict["answer_ok"] or verdict["citation_ok"] is False:
-                    print(f"  {q.id}#{run} SAI: {a.text()}")
+                records.append(_record(q, a, run))
+                _report(records[-1], a)
         s = summarize(records)
-        print("Tổng:", summary_line(s))
-        u = llm.usage
-        print(
-            f"Token: {u.calls} lần gọi mô hình, đầu vào {u.input:,} (cache {u.cached:,}), "
-            f"đầu ra {u.output:,}; embedding {embedder.tokens:,}"
-        )
-        name = f"{model}@{args.label}" if args.label else model
-        out = args.eval_dir / "results" / f"{name}.json"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        payload = {"model": model, "label": args.label, "summary": s, "records": records}
-        out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Đã ghi {out}")
+        print("Câu hỏi đơn:", summary_line(s))
+        save(results / f"{name}.json",
+             {"model": model, "label": args.label, "summary": s, "records": records})  # fmt: skip
+
+    if args.set in ("conversations", "all"):
+        conversations = load_conversations(args.eval_dir / "conversations.json")
+        records = []
+        for run in range(1, args.repeat + 1):
+            for conv in conversations:
+                thread = f"eval-{conv.id}-{run}-{uuid.uuid4().hex[:6]}"
+                for turn, q in enumerate(conv.turns, start=1):
+                    kwargs = {"thread_id": thread} if remembers else {}
+                    a = agent.ask(q.question, today=today, **kwargs)
+                    records.append(_record(q, a, run, conversation=conv.id, turn=turn))
+                    _report(records[-1], a)
+        s = summarize_turns(records)
+        print("Hội thoại, lượt đầu:", summary_line(s["first"]))
+        print("Hội thoại, lượt nối tiếp:", summary_line(s["follow_up"]))
+        save(results / "conversations" / f"{name}.json",
+             {"model": model, "label": args.label, "remembers": remembers, "summary": s,
+              "records": records})  # fmt: skip
+
+    u = llm.usage
+    print(
+        f"Token: {u.calls} lần gọi mô hình, đầu vào {u.input:,} (cache {u.cached:,}), "
+        f"đầu ra {u.output:,}; embedding {embedder.tokens:,}"
+    )
     return 0
 
 

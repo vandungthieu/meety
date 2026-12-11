@@ -106,7 +106,9 @@
       <form id="ask">
         <textarea name="question" id="question" placeholder="Ai nhận kiểm tra máy xay ở Cầu Giấy?"></textarea>
         <button type="submit">Hỏi</button>
+        <button type="button" class="ghost" id="new-chat">Cuộc trò chuyện mới</button>
       </form>
+      <div id="history"></div>
       <div id="answer"></div>
     </section>
   </div>
@@ -122,7 +124,10 @@ const STEPS = {queued: "Đang chờ…", transcribing: "Đang chép lời…", w
                indexing: "Đang lưu vào trí nhớ…", done: "Xong.", error: "Lỗi"};
 const PLACEHOLDER = {ask: "Ai nhận kiểm tra máy xay ở Cầu Giấy?",
                      data: "Doanh thu tháng 11 của từng cửa hàng là bao nhiêu?"};
-let mode = "ask", current = null, pendingSeek = null;
+let mode = "ask", current = null;
+// mỗi cuộc trò chuyện một mã: hỏi nối tiếp ("còn Cầu Giấy thì sao?") trong cùng mã
+const newThread = () => "web-" + Math.random().toString(16).slice(2, 14);
+let thread = newThread();
 
 async function api(path, options) {
   const res = await fetch(path, options);
@@ -233,11 +238,17 @@ $("#ask").addEventListener("submit", async (e) => {
   const out = $("#answer"), button = e.target.querySelector("button");
   out.innerHTML = `<div class="answer muted">Đang tìm…</div>`; button.disabled = true;
   try {
+    const body = mode === "ask" ? {question, thread_id: thread} : {question};
     const a = await api(`/${mode}`, {method: "POST", headers: {"Content-Type": "application/json"},
-                                     body: JSON.stringify({question})});
+                                     body: JSON.stringify(body)});
     if (mode === "ask") {
-      out.innerHTML = `<div class="answer ${a.found ? "" : "nf"}">${esc(a.answer)}
-        ${a.citations.map((c) => `<a class="cite" data-id="${esc(c.meeting_id)}" data-start="${c.start_s}">▶ ${esc(c.label)}</a>`).join("")}</div>`;
+      const rewritten = a.standalone && a.standalone !== question
+        ? `<div class="muted">Hiểu là: ${esc(a.standalone)}</div>` : "";
+      out.innerHTML = "";
+      $("#history").insertAdjacentHTML("afterbegin", `<div class="answer ${a.found ? "" : "nf"}">
+        <b>${esc(question)}</b>${rewritten}<div>${esc(a.answer)}</div>
+        ${a.citations.map((c) => `<a class="cite" data-id="${esc(c.meeting_id)}" data-start="${c.start_s}">▶ ${esc(c.label)}</a>`).join("")}</div>`);
+      $("#question").value = "";
     } else {
       const table = a.columns.length ? `<table><tr>${a.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>
         ${a.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>` : "";
@@ -247,6 +258,17 @@ $("#ask").addEventListener("submit", async (e) => {
   } catch (err) {
     out.innerHTML = `<div class="answer nf">Lỗi: ${esc(err.message)}</div>`;
   } finally { button.disabled = false; }
+});
+
+$("#new-chat").addEventListener("click", () => {
+  thread = newThread();
+  $("#history").innerHTML = "";
+  $("#answer").innerHTML = "";
+});
+
+$("#history").addEventListener("click", (e) => {
+  const c = e.target.closest(".cite");
+  if (c) openMeeting(c.dataset.id, +c.dataset.start);
 });
 
 $("#answer").addEventListener("click", (e) => {

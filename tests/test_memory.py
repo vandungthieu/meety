@@ -1,9 +1,10 @@
 import json
+import uuid
 from datetime import date
 
 import pytest
 
-from meety.memory.agent import MemoryAgent, cite
+from meety.memory.agent import KEEP_TURNS, MAX_TURNS, MemoryAgent, cite, postgres_checkpointer
 from meety.memory.eval import index_meetings, judge, load_questions, retrieved, timed
 from meety.memory.store import HashEmbedder, Hit, MemoryStore, Utterance, chunk_utterances, rrf
 from meety.text import search_terms
@@ -114,3 +115,78 @@ def test_agent_not_found_drops_citations(store):
 def test_cite_format():
     h = Hit("m1", "Họp vận hành tuần", date(2026, 12, 14), 2, 4, 75.4, 90, "", 1.0)
     assert cite(h) == "Họp vận hành tuần (14/12) lúc 01:15"
+
+
+class ScriptedLLM:
+    """Trả lời theo loại lời gọi (plan / answer / summary) và ghi lại mọi lời gọi."""
+
+    name = "fake"
+
+    def __init__(self, standalone_for: dict[str, str] | None = None):
+        self.standalone_for = standalone_for or {}
+        self.calls: list[tuple[str, str]] = []
+
+    def complete(self, system, user, *, json_mode=False):
+        if "chuẩn bị tìm kiếm" in system:
+            self.calls.append(("plan", user))
+            question = user.rsplit("Câu hỏi mới: ", 1)[-1]
+            standalone = self.standalone_for.get(question, question)
+            return json.dumps({"standalone": standalone, "query": standalone})
+        if "Tóm tắt cuộc trò chuyện" in system:
+            self.calls.append(("summary", user))
+            return json.dumps({"summary": "Đã hỏi về cà phê hạt Cầu Giấy."})
+        self.calls.append(("answer", user))
+        return json.dumps({"found": True, "answer": "Trả lời.", "sources": [1]})
+
+    def kinds(self):
+        return [kind for kind, _ in self.calls]
+
+
+def test_follow_up_sees_history_and_is_rewritten(store):
+    llm = ScriptedLLM({"Giá một kg là bao nhiêu?": "Giá một kg cà phê hạt Cầu Giấy là bao nhiêu?"})
+    agent = MemoryAgent(llm, store)
+    agent.ask("Cầu Giấy chốt đặt bao nhiêu kg cà phê hạt?", today=TODAY, thread_id="t1")
+    answer = agent.ask("Giá một kg là bao nhiêu?", today=TODAY, thread_id="t1")
+    assert answer.standalone == "Giá một kg cà phê hạt Cầu Giấy là bao nhiêu?"
+    plan_prompt = llm.calls[2][1]
+    assert "Người dùng: Cầu Giấy chốt đặt bao nhiêu kg cà phê hạt?" in plan_prompt
+    assert "Meety: Trả lời." in plan_prompt
+    # câu trả lời dùng câu đã viết lại, không dùng câu cụt
+    assert "Câu hỏi: Giá một kg cà phê hạt Cầu Giấy" in llm.calls[3][1]
+    assert llm.kinds() == ["plan", "answer", "plan", "answer"]  # không tốn thêm lời gọi
+
+
+def test_threads_are_separate_and_stateless_without_thread(store):
+    llm = ScriptedLLM()
+    agent = MemoryAgent(llm, store)
+    agent.ask("Cầu Giấy chốt đặt bao nhiêu kg cà phê hạt?", today=TODAY, thread_id="a")
+    agent.ask("Giá bao nhiêu?", today=TODAY, thread_id="b")
+    agent.ask("Giá bao nhiêu?", today=TODAY)
+    assert "Lịch sử" not in llm.calls[2][1] and "Lịch sử" not in llm.calls[4][1]
+
+
+def test_long_conversation_is_summarized(store):
+    llm = ScriptedLLM()
+    agent = MemoryAgent(llm, store)
+    for i in range(MAX_TURNS + 1):
+        agent.ask(f"Câu hỏi số {i} về cà phê hạt?", today=TODAY, thread_id="long")
+    assert llm.kinds().count("summary") == 1
+    agent.ask("Thêm một câu nữa?", today=TODAY, thread_id="long")
+    last_plan = [u for k, u in llm.calls if k == "plan"][-1]
+    assert "Tóm tắt các lượt trước: Đã hỏi về cà phê hạt Cầu Giấy." in last_plan
+    assert last_plan.count("Người dùng:") == KEEP_TURNS + 0  # 4 lượt gần nhất, câu mới tách riêng
+
+
+def test_postgres_checkpointer_remembers_across_restarts(store, test_db_url):
+    thread = f"pg-{uuid.uuid4().hex[:8]}"
+    first = MemoryAgent(ScriptedLLM(), store, checkpointer=postgres_checkpointer(test_db_url))
+    first.ask("Cầu Giấy chốt đặt bao nhiêu kg cà phê hạt?", today=TODAY, thread_id=thread)
+
+    llm = ScriptedLLM()  # agent mới, như sau khi khởi động lại bot
+    second = MemoryAgent(llm, store, checkpointer=postgres_checkpointer(test_db_url))
+    second.ask("Giá bao nhiêu?", today=TODAY, thread_id=thread)
+    assert "Người dùng: Cầu Giấy chốt đặt" in llm.calls[0][1]
+
+    second.forget(thread)
+    second.ask("Giá bao nhiêu?", today=TODAY, thread_id=thread)
+    assert "Lịch sử" not in llm.calls[2][1]

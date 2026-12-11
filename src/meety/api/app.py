@@ -47,7 +47,19 @@ class Services:
     terms: list[Term] = field(default_factory=list)
     # gọi khi xử lý xong một cuộc họp (gửi biên bản qua Telegram nếu đã cấu hình bot)
     on_done: OnDone | None = None
+    checkpoint_url: str | None = None  # lưu lịch sử trò chuyện trong Postgres
     _sql_agent: Any = field(default=None, repr=False)
+    _memory_agent: Any = field(default=None, repr=False)
+
+    def memory_agent(self) -> MemoryAgent:
+        if self._memory_agent is None:
+            from meety.memory.agent import postgres_checkpointer
+
+            checkpointer = (
+                postgres_checkpointer(self.checkpoint_url) if self.checkpoint_url else None
+            )
+            self._memory_agent = MemoryAgent(self.llm, self.store, checkpointer=checkpointer)
+        return self._memory_agent
 
     def sql_agent(self):
         if self._sql_agent is None:
@@ -75,6 +87,7 @@ def default_services() -> Services:
         recordings_dir=s.recordings_dir,
         reader_url=s.reader_database_url,
         today=s.today,
+        checkpoint_url=s.database_url,
         terms=load_terms(s.database_url),
         on_done=minutes_notifier(s),
     )
@@ -82,6 +95,8 @@ def default_services() -> Services:
 
 class Question(BaseModel):
     question: str
+    # cuộc trò chuyện trên trang demo: cùng mã thì hỏi nối tiếp được; bỏ trống thì hỏi riêng
+    thread_id: str | None = None
 
 
 def create_app(services: Services | None = None) -> FastAPI:
@@ -204,10 +219,11 @@ def create_app(services: Services | None = None) -> FastAPI:
     @app.post("/ask")
     def ask(q: Question) -> dict:
         s = svc()
-        a = MemoryAgent(s.llm, s.store).ask(q.question, today=s.today)
+        a = s.memory_agent().ask(q.question, today=s.today, thread_id=q.thread_id)
         return {
             "found": a.found,
             "answer": a.answer,
+            "standalone": a.standalone,
             "citations": [
                 {
                     "meeting_id": c.meeting_id,

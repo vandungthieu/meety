@@ -1,0 +1,788 @@
+{
+  "model": "gpt-6-luna",
+  "label": "v3",
+  "remembers": true,
+  "summary": {
+    "first": {
+      "retrieved": 1.0,
+      "answer": 1.0,
+      "citation": 1.0,
+      "not_found": 1.0
+    },
+    "follow_up": {
+      "retrieved": 1.0,
+      "answer": 1.0,
+      "citation": 1.0,
+      "not_found": 1.0
+    },
+    "all": {
+      "retrieved": 1.0,
+      "answer": 1.0,
+      "citation": 1.0,
+      "not_found": 1.0
+    }
+  },
+  "records": [
+    {
+      "id": "c01.1",
+      "run": 1,
+      "conversation": "c01",
+      "turn": 1,
+      "expect": "found",
+      "question": "Cầu Giấy chốt đặt bao nhiêu kg cà phê hạt?",
+      "found": true,
+      "answer": "Cửa hàng Cầu Giấy chốt đặt 40 kg cà phê hạt.",
+      "citations": [
+        [
+          "m1",
+          2,
+          4,
+          15.7
+        ]
+      ],
+      "query": "Cà Phê Mây Cầu Giấy chốt đặt cà phê hạt kg",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c01.2",
+      "run": 1,
+      "conversation": "c01",
+      "turn": 2,
+      "expect": "found",
+      "question": "Giá một kg là bao nhiêu?",
+      "found": true,
+      "answer": "Cửa hàng Cầu Giấy chốt đặt cà phê hạt giá 335.000 đồng/kg.",
+      "citations": [
+        [
+          "m1",
+          2,
+          4,
+          15.7
+        ]
+      ],
+      "query": "Cầu Giấy cà phê hạt giá một kg",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c01.3",
+      "run": 1,
+      "conversation": "c01",
+      "turn": 3,
+      "expect": "found",
+      "question": "Ai gửi đơn, hạn khi nào?",
+      "found": true,
+      "answer": "Phương sẽ gửi đơn đặt 40 kg; hạn gửi là trước thứ Năm.",
+      "citations": [
+        [
+          "m1",
+          2,
+          4,
+          15.7
+        ]
+      ],
+      "query": "Cầu Giấy gửi đơn đặt 40 kg cà phê hạt hạn gửi đơn",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c02.1",
+      "run": 1,
+      "conversation": "c02",
+      "turn": 1,
+      "expect": "found",
+      "question": "Tháng 11 Láng Hạ đạt doanh thu bao nhiêu?",
+      "found": true,
+      "answer": "Cửa hàng Láng Hạ đạt doanh thu 397 triệu trong tháng 11.",
+      "citations": [
+        [
+          "m2",
+          0,
+          2,
+          0.0
+        ]
+      ],
+      "query": "tháng 11 Láng Hạ doanh thu",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c02.2",
+      "run": 1,
+      "conversation": "c02",
+      "turn": 2,
+      "expect": "found",
+      "question": "Còn Hoàn Kiếm thì sao?",
+      "found": true,
+      "answer": "Cửa hàng Hoàn Kiếm đạt doanh thu 497,5 triệu trong tháng 11.",
+      "citations": [
+        [
+          "m2",
+          0,
+          2,
+          0.0
+        ]
+      ],
+      "query": "Hoàn Kiếm doanh thu tháng 11",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c02.3",
+      "run": 1,
+      "conversation": "c02",
+      "turn": 3,
+      "expect": "found",
+      "question": "Còn Cầu Giấy?",
+      "found": true,
+      "answer": "Cửa hàng Cầu Giấy đạt doanh thu 321,8 triệu trong tháng 11.",
+      "citations": [
+        [
+          "m2",
+          2,
+          4,
+          11.2
+        ],
+        [
+          "m2",
+          0,
+          2,
+          0.0
+        ]
+      ],
+      "query": "doanh thu Cầu Giấy tháng 11",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c03.1",
+      "run": 1,
+      "conversation": "c03",
+      "turn": 1,
+      "expect": "found",
+      "question": "Máy pha espresso ở Láng Hạ bị làm sao?",
+      "found": true,
+      "answer": "Máy pha espresso ở Láng Hạ bị hỏng van hơi từ hôm qua.",
+      "citations": [
+        [
+          "m4",
+          6,
+          8,
+          28.0
+        ]
+      ],
+      "query": "máy pha espresso Láng Hạ",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c03.2",
+      "run": 1,
+      "conversation": "c03",
+      "turn": 2,
+      "expect": "found",
+      "question": "Sửa hết bao nhiêu?",
+      "found": true,
+      "answer": "Sửa van hơi hết 3,5 triệu.",
+      "citations": [
+        [
+          "m4",
+          6,
+          8,
+          28.0
+        ],
+        [
+          "m4",
+          8,
+          10,
+          37.4
+        ]
+      ],
+      "query": "máy pha espresso Láng Hạ van hơi chi phí sửa chữa",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c03.3",
+      "run": 1,
+      "conversation": "c03",
+      "turn": 3,
+      "expect": "found",
+      "question": "Thế mua mới thì bao nhiêu?",
+      "found": true,
+      "answer": "Máy mới khoảng 45 triệu, nhưng quyết định cuối cùng là sửa máy với giá 3,5 triệu.",
+      "citations": [
+        [
+          "m4",
+          6,
+          8,
+          28.0
+        ],
+        [
+          "m4",
+          8,
+          10,
+          37.4
+        ]
+      ],
+      "query": "máy pha espresso mới Láng Hạ giá",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c03.4",
+      "run": 1,
+      "conversation": "c03",
+      "turn": 4,
+      "expect": "found",
+      "question": "Ai lo vụ sửa máy?",
+      "found": true,
+      "answer": "Minh phụ trách gọi thợ đến sửa máy pha espresso vào ngày mai.",
+      "citations": [
+        [
+          "m4",
+          8,
+          10,
+          37.4
+        ]
+      ],
+      "query": "sửa máy pha espresso Láng Hạ",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c04.1",
+      "run": 1,
+      "conversation": "c04",
+      "turn": 1,
+      "expect": "found",
+      "question": "Món mới bán thử ở Hoàn Kiếm là món gì?",
+      "found": true,
+      "answer": "Món mới bán thử ở Hoàn Kiếm là trà vải.",
+      "citations": [
+        [
+          "m3",
+          2,
+          4,
+          10.4
+        ]
+      ],
+      "query": "món mới bán thử Hoàn Kiếm",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c04.2",
+      "run": 1,
+      "conversation": "c04",
+      "turn": 2,
+      "expect": "found",
+      "question": "Giá bao nhiêu?",
+      "found": true,
+      "answer": "Trà vải bán thử ở Hoàn Kiếm giá 49.000.",
+      "citations": [
+        [
+          "m3",
+          2,
+          4,
+          10.4
+        ]
+      ],
+      "query": "trà vải Hoàn Kiếm giá",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c04.3",
+      "run": 1,
+      "conversation": "c04",
+      "turn": 3,
+      "expect": "found",
+      "question": "Ai làm công thức?",
+      "found": true,
+      "answer": "Gia Hân làm công thức trà vải bán thử ở Hoàn Kiếm.",
+      "citations": [
+        [
+          "m3",
+          6,
+          8,
+          28.5
+        ]
+      ],
+      "query": "trà vải Hoàn Kiếm công thức",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c05.1",
+      "run": 1,
+      "conversation": "c05",
+      "turn": 1,
+      "expect": "found",
+      "question": "Tết này Hoàn Kiếm được chia bao nhiêu kg cà phê hạt?",
+      "found": true,
+      "answer": "Cửa hàng Hoàn Kiếm được chia 50 kg cà phê hạt.",
+      "citations": [
+        [
+          "m6",
+          0,
+          2,
+          0.0
+        ],
+        [
+          "m6",
+          8,
+          9,
+          37.1
+        ]
+      ],
+      "query": "Tết Hoàn Kiếm cà phê hạt",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c05.2",
+      "run": 1,
+      "conversation": "c05",
+      "turn": 2,
+      "expect": "found",
+      "question": "Kho ở đó có chứa đủ không?",
+      "found": true,
+      "answer": "Có. Kho Hoàn Kiếm chứa tối đa 60 kg nên đủ chỗ cho 50 kg cà phê hạt dịp Tết này.",
+      "citations": [
+        [
+          "m6",
+          8,
+          9,
+          37.1
+        ]
+      ],
+      "query": "Hoàn Kiếm kho chứa 50 kg cà phê hạt Tết này",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c05.3",
+      "run": 1,
+      "conversation": "c05",
+      "turn": 3,
+      "expect": "found",
+      "question": "Láng Hạ thì được bao nhiêu?",
+      "found": true,
+      "answer": "Cửa hàng Láng Hạ được chia 40 kg cà phê hạt dịp Tết này.",
+      "citations": [
+        [
+          "m6",
+          2,
+          4,
+          9.9
+        ]
+      ],
+      "query": "Láng Hạ chia kg cà phê hạt Tết",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c06.1",
+      "run": 1,
+      "conversation": "c06",
+      "turn": 1,
+      "expect": "found",
+      "question": "Buổi họp ý tưởng Tết có những ý gì?",
+      "found": true,
+      "answer": "Các ý tưởng gồm làm hộp quà Tết có cà phê hạt kèm bánh, trang trí quán theo chủ đề hoa đào và làm đồ uống phiên bản Tết như cà phê muối quế. Chưa có ý nào được chốt.",
+      "citations": [
+        [
+          "m5",
+          0,
+          2,
+          0.0
+        ],
+        [
+          "m5",
+          2,
+          4,
+          9.4
+        ]
+      ],
+      "query": "buổi họp ý tưởng Tết",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c06.2",
+      "run": 1,
+      "conversation": "c06",
+      "turn": 2,
+      "expect": "found",
+      "question": "Đã chốt ý nào chưa?",
+      "found": true,
+      "answer": "Chưa chốt ý tưởng nào; mọi người sẽ gửi chi phí dự kiến rồi họp lại tuần sau.",
+      "citations": [
+        [
+          "m5",
+          2,
+          4,
+          9.4
+        ],
+        [
+          "m5",
+          0,
+          2,
+          0.0
+        ],
+        [
+          "m5",
+          4,
+          6,
+          17.7
+        ]
+      ],
+      "query": "buổi họp ý tưởng Tết hộp quà Tết cà phê hạt bánh trang trí quán hoa đào đồ uống phiên bản Tết cà phê muối quế chốt",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c06.3",
+      "run": 1,
+      "conversation": "c06",
+      "turn": 3,
+      "expect": "found",
+      "question": "Cái hộp quà thì bao nhiêu tiền?",
+      "found": true,
+      "answer": "Phương đề xuất giá tầm 350.000 đồng, nhưng giá chưa được chốt.",
+      "citations": [
+        [
+          "m5",
+          0,
+          2,
+          0.0
+        ],
+        [
+          "m5",
+          4,
+          6,
+          17.7
+        ]
+      ],
+      "query": "hộp quà Tết cà phê hạt bánh giá",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c07.1",
+      "run": 1,
+      "conversation": "c07",
+      "turn": 1,
+      "expect": "not_found",
+      "question": "Họp có bàn chuyện lương nhân viên không?",
+      "found": false,
+      "answer": "Không thấy bàn về lương nhân viên; chỉ có nhắc thưởng cả đội.",
+      "citations": [],
+      "query": "lương nhân viên",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": null,
+      "answer_ok": true,
+      "citation_ok": null
+    },
+    {
+      "id": "c07.2",
+      "run": 1,
+      "conversation": "c07",
+      "turn": 2,
+      "expect": "found",
+      "question": "Thế còn chuyện thuê thêm part-time?",
+      "found": true,
+      "answer": "Có, Nam xin thêm 1 nhân viên part-time làm thứ Bảy và Chủ nhật. Lan nói sẽ xem lại chi phí, tháng sau tính; hiện chưa quyết.",
+      "citations": [
+        [
+          "m1",
+          6,
+          8,
+          35.9
+        ]
+      ],
+      "query": "thuê thêm nhân viên part-time",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c08.1",
+      "run": 1,
+      "conversation": "c08",
+      "turn": 1,
+      "expect": "found",
+      "question": "Cold brew đang bán giá bao nhiêu?",
+      "found": true,
+      "answer": "Hiện cold brew đang bán giá 55.000; cuộc họp chốt đổi lên 59.000 từ ngày 01/01/2027.",
+      "citations": [
+        [
+          "m1",
+          8,
+          10,
+          47.3
+        ],
+        [
+          "m1",
+          12,
+          14,
+          67.6
+        ]
+      ],
+      "query": "Cold brew giá bán",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c08.2",
+      "run": 1,
+      "conversation": "c08",
+      "turn": 2,
+      "expect": "found",
+      "question": "Họp chốt lên bao nhiêu?",
+      "found": true,
+      "answer": "Chốt tăng giá cold brew lên 59.000.",
+      "citations": [
+        [
+          "m1",
+          12,
+          14,
+          67.6
+        ]
+      ],
+      "query": "cold brew 59.000",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c08.3",
+      "run": 1,
+      "conversation": "c08",
+      "turn": 3,
+      "expect": "found",
+      "question": "Từ khi nào?",
+      "found": true,
+      "answer": "Giá cold brew tăng lên 59.000 từ ngày 01/01/2027.",
+      "citations": [
+        [
+          "m1",
+          10,
+          12,
+          58.6
+        ],
+        [
+          "m1",
+          12,
+          14,
+          67.6
+        ]
+      ],
+      "query": "cold brew tăng giá 59.000 từ ngày 01/01/2027",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c09.1",
+      "run": 1,
+      "conversation": "c09",
+      "turn": 1,
+      "expect": "found",
+      "question": "Ai đề xuất trà vải?",
+      "found": true,
+      "answer": "Gia Hân đề xuất món trà vải.",
+      "citations": [
+        [
+          "m3",
+          2,
+          4,
+          10.4
+        ]
+      ],
+      "query": "đề xuất trà vải",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c09.2",
+      "run": 1,
+      "conversation": "c09",
+      "turn": 2,
+      "expect": "found",
+      "question": "Bán thử bao lâu?",
+      "found": true,
+      "answer": "Món trà vải được bán thử trong 2 tuần.",
+      "citations": [
+        [
+          "m3",
+          2,
+          4,
+          10.4
+        ]
+      ],
+      "query": "trà vải bán thử",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c09.3",
+      "run": 1,
+      "conversation": "c09",
+      "turn": 3,
+      "expect": "found",
+      "question": "Bắt đầu khi nào?",
+      "found": true,
+      "answer": "Trà vải bắt đầu bán thử từ thứ Hai tuần sau (sau cuộc họp ngày 10/12/2026).",
+      "citations": [
+        [
+          "m3",
+          2,
+          4,
+          10.4
+        ],
+        [
+          "m3",
+          4,
+          6,
+          19.8
+        ]
+      ],
+      "query": "trà vải bán thử bắt đầu",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c10.1",
+      "run": 1,
+      "conversation": "c10",
+      "turn": 1,
+      "expect": "found",
+      "question": "Trong họp vận hành tuần, Cầu Giấy chốt đặt bao nhiêu kg cà phê hạt?",
+      "found": true,
+      "answer": "Cầu Giấy chốt đặt 40 kg cà phê hạt.",
+      "citations": [
+        [
+          "m1",
+          4,
+          6,
+          27.6
+        ]
+      ],
+      "query": "họp vận hành tuần Cầu Giấy đặt kg cà phê hạt",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    },
+    {
+      "id": "c10.2",
+      "run": 1,
+      "conversation": "c10",
+      "turn": 2,
+      "expect": "found",
+      "question": "Còn đợt nhập Tết thì Cầu Giấy được bao nhiêu?",
+      "found": true,
+      "answer": "Cầu Giấy được 30 kg cà phê hạt dịp Tết.",
+      "citations": [
+        [
+          "m6",
+          0,
+          2,
+          0.0
+        ],
+        [
+          "m6",
+          2,
+          4,
+          9.9
+        ]
+      ],
+      "query": "Cầu Giấy đợt nhập Tết cà phê hạt kg",
+      "date_from": null,
+      "date_to": null,
+      "retrieved": true,
+      "answer_ok": true,
+      "citation_ok": true
+    }
+  ]
+}
