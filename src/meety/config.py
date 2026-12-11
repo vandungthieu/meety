@@ -3,10 +3,10 @@
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -24,12 +24,21 @@ class Settings(BaseSettings):
     # cố định "hôm nay" cho demo trên dữ liệu giả (dữ liệu công ty giả dừng ở 15/12/2026)
     today: date | None = None
     telegram_bot_token: SecretStr | None = None
+    # chat được phép dùng bot, cách nhau bằng dấu phẩy (nhóm có id âm); để trống thì từ chối hết
+    telegram_chat_ids: Annotated[list[int], NoDecode] = []
 
     asr_model: str = "gpt-4o-transcribe-diarize"
     # mẫu giọng từng người (<tên>.wav, 2–10 giây) để bộ chép lời gắn đúng tên người nói
     voices_dir: Path = Path("data/voices")
     recordings_dir: Path = Path("recordings")
     recording_retention_days: int = 7
+
+    @field_validator("telegram_chat_ids", mode="before")
+    @classmethod
+    def _split_ids(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [int(part) for part in value.replace(";", ",").split(",") if part.strip()]
+        return value
 
 
 @lru_cache

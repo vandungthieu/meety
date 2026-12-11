@@ -28,7 +28,7 @@ from meety.glossary import Term
 from meety.memory.agent import MemoryAgent, cite
 from meety.memory.store import MemoryStore
 from meety.minutes.writer import Minutes, render_text
-from meety.pipeline import new_meeting_id, process_recording, safe_name, voice_samples
+from meety.pipeline import OnDone, new_meeting_id, process_recording, safe_name, voice_samples
 
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 
@@ -45,6 +45,8 @@ class Services:
     reader_url: str | None = None
     today: date | None = None
     terms: list[Term] = field(default_factory=list)
+    # gọi khi xử lý xong một cuộc họp (gửi biên bản qua Telegram nếu đã cấu hình bot)
+    on_done: OnDone | None = None
     _sql_agent: Any = field(default=None, repr=False)
 
     def sql_agent(self):
@@ -61,6 +63,7 @@ def default_services() -> Services:
     from meety.config import get_settings
     from meety.glossary import load_terms
     from meety.memory.store import OpenAIEmbedder
+    from meety.telegram import minutes_notifier
 
     s = get_settings()
     key = s.openai_api_key.get_secret_value() if s.openai_api_key else None
@@ -73,6 +76,7 @@ def default_services() -> Services:
         reader_url=s.reader_database_url,
         today=s.today,
         terms=load_terms(s.database_url),
+        on_done=minutes_notifier(s),
     )
 
 
@@ -122,6 +126,7 @@ def create_app(services: Services | None = None) -> FastAPI:
                 terms=s.terms,
                 meeting_id=job["meeting_id"],
                 on_step=step,
+                on_done=s.on_done,
             )
             job["status"] = "done"
         except Exception as err:  # lỗi gì cũng báo về trang demo thay vì im lặng

@@ -181,9 +181,28 @@ uv run meety-process cuoc_hop.wav --title "Họp tuần" --date 2026-12-14 --spe
 
 `gpt-4o-transcribe-diarize` và `gpt-4o-mini-tts` đã được OpenAI báo ngừng (26/02/2027 và 06/01/2027); khi có mô hình thay thế tách được người nói thì đổi `MEETY_ASR_MODEL` và chạy lại bộ đo.
 
+## Telegram
+
+Bot Telegram để hỏi Meety ngoài cuộc họp và nhận biên bản ngay khi xử lý xong ([telegram/](src/meety/telegram)). Bot chạy long polling, không cần địa chỉ công khai.
+
+1. Trong Telegram, nhắn [@BotFather](https://t.me/BotFather) lệnh `/newbot`, đặt tên, nhận token.
+2. Điền vào `.env` (không commit file này):
+   - `MEETY_TELEGRAM_BOT_TOKEN`: token vừa nhận.
+   - `MEETY_TELEGRAM_CHAT_IDS`: các chat được dùng bot, cách nhau bằng dấu phẩy (nhóm có mã âm). Chưa biết mã thì chạy bot, nhắn `/start`: bot từ chối và báo mã chat của bạn.
+3. `uv run meety-telegram`
+
+| Lệnh | Việc |
+|---|---|
+| `/hoi <câu hỏi>` | hỏi về các cuộc họp trước, trả lời kèm nguồn (cuộc họp, đúng giây) |
+| `/so <câu hỏi>` | hỏi số liệu kinh doanh, kèm bảng ngắn (Text-to-SQL, chỉ đọc) |
+| `/hop` | các cuộc họp gần đây và mã |
+| `/bienban <mã>` | biên bản một cuộc họp |
+
+Bot chỉ trả lời các chat trong danh sách vì có dữ liệu công ty và mỗi câu hỏi tốn tiền gọi mô hình; danh sách trống thì từ chối hết. Khi đã có token và danh sách chat, `meety-process` và trang demo tự gửi biên bản tới các chat đó sau mỗi cuộc họp; gửi lỗi chỉ ghi log, cuộc họp vẫn được lưu. Luồng khác (như bot Google Meet) gọi `finish_meeting(..., on_done=minutes_notifier())`.
+
 ## Công nghệ dự kiến
 
-Python, FastAPI, Playwright, OpenAI Realtime / faster-whisper, LangGraph, PostgreSQL + pgvector, Docker Compose, GitHub Actions.
+Python, FastAPI, python-telegram-bot, Playwright, OpenAI Realtime / faster-whisper, LangGraph, PostgreSQL + pgvector, Docker Compose, GitHub Actions.
 
 ## Cấu trúc thư mục
 
@@ -196,6 +215,7 @@ src/meety/
   company/  schema và dữ liệu chuỗi cà phê giả lập
   memory/   trí nhớ cuộc họp: lưu, tìm kết hợp, trả lời có trích dẫn, bộ chấm
   api/      FastAPI và trang demo
+  telegram/ bot Telegram: hỏi đáp, gửi biên bản sau họp
   bench/    chỉ số chấm chép lời (WER, số liệu đúng), tạo ghi âm giả
   pipeline.py  luồng ghi âm → chép lời → biên bản → trí nhớ
   glossary.py  sửa tên riêng chép sai dấu
