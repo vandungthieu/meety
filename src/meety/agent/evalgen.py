@@ -11,13 +11,13 @@ Bộ sinh ra (`heldout.json`) là bộ GIỮ RIÊNG: chỉ dùng để đo, khô
 
 import json
 import random
-import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 
 from meety.agent.sql import check_sql, run_readonly
+from meety.text import strip_accents
 
 TODAY = date(2026, 12, 15)
 SEED = 2027
@@ -429,11 +429,6 @@ def no_data(rng) -> Item:
 
 ABBREVIATIONS = [("doanh thu", "DT"), ("bao nhiêu", "bn"), ("được", "dc"), ("không", "ko"),
                  ("cửa hàng", "CH"), ("hôm qua", "hqua"), ("tháng", "th")]  # fmt: skip
-
-
-def strip_accents(text: str) -> str:
-    text = text.replace("đ", "d").replace("Đ", "D")
-    return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
 
 
 def casual(text: str, rng: random.Random) -> str:

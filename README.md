@@ -2,7 +2,7 @@
 
 Trợ lý AI dự họp Google Meet cho tiếng Việt: chép lời, trả lời bằng dữ liệu, biên bản có số liệu đúng.
 
-> **Trạng thái:** đã có agent trả lời bằng dữ liệu (Text-to-SQL), viết biên bản từ bản chép lời, và khung bộ đo chép lời. Bot vào Meet và trí nhớ chưa làm.
+> **Trạng thái:** đã có agent trả lời bằng dữ liệu (Text-to-SQL), biên bản từ bản chép lời, trí nhớ giữa các cuộc họp có trích dẫn đúng giây, và khung bộ đo chép lời. Bot vào Meet và giọng nói chưa làm.
 
 ## Meety sẽ làm gì
 
@@ -98,6 +98,32 @@ uv run meety-minutes-eval run --yes --repeat 3   # 6 cuộc họp × 3 lượt (
 uv run meety-minutes-eval rescore                # chấm lại biên bản đã lưu
 ```
 
+## Trí nhớ giữa các cuộc họp
+
+Hỏi lại các cuộc họp trước, trả lời kèm trích dẫn cuộc họp và đúng giây (khi có ghi âm, trích dẫn là link nhảy tới giây đó).
+
+- **Lưu trữ** ([store.py](src/meety/memory/store.py)): bản chép lời chia thành đoạn 3 lượt nói, gối nhau 1 lượt; mỗi đoạn kèm tiêu đề và ngày họp, lưu trong Postgres với embedding (pgvector, `text-embedding-3-small`) và chỉ mục từ khoá (tsvector trên chữ đã bỏ dấu, bỏ âm tiết phổ biến).
+- **Tìm kiếm**: theo ý nghĩa, theo từ khoá, hoặc kết hợp hai cách bằng Reciprocal Rank Fusion; lọc được theo khoảng ngày họp.
+- **Agent** ([agent.py](src/meety/memory/agent.py)): (1) mô hình viết câu tìm kiếm và khoảng ngày ("tuần trước" lấy từ các mốc tính sẵn bằng code); (2) tìm 6 đoạn; (3) trả lời chỉ dựa trên các đoạn, kèm số thứ tự đoạn đã dùng làm trích dẫn. Không thấy thì nói không có; lọc ngày ra rỗng thì tìm lại không lọc.
+
+Bộ chấm ([24 câu](evals/memory/questions.json) trên 6 cuộc họp của phần biên bản, gồm câu cần ghép hai cuộc họp, câu lọc "tuần trước", và 3 câu không có trong các cuộc họp):
+
+| Agent (gpt-6-luna, 2 lượt) | Tìm đúng đoạn | Trả lời đúng | Trích dẫn đúng | Nói "không có" đúng |
+| --- | ---: | ---: | ---: | ---: |
+| v1 | 100% | 95% | 95% | 100% |
+| v2 | 98% | 98% | 98% | 100% |
+
+- v1 sai câu "Ai nhận kiểm tra máy xay?": trả lời đúng ý "chưa ai nhận" nhưng đánh dấu là không tìm thấy. v2 thêm quy tắc "chưa ai nhận, chưa quyết cũng là câu trả lời".
+- v2 sai 1/2 lượt câu "Giá nhập cà phê hạt": mô hình viết câu tìm "giá nhập cà phê hạt", trùng với quá nhiều đoạn có "cà phê hạt", nên đoạn báo giá "335.000 một kg" rơi khỏi top 6. Kết quả tìm kiếm phụ thuộc vào cách mô hình viết lại câu hỏi.
+- Ba cách tìm cho cùng kết quả (recall@3 95%, recall@6 100%) vì kho mới có 34 đoạn. Cần nhiều cuộc họp hơn (thật, hoặc thêm cuộc họp gây nhiễu) mới so được cách nào tốt hơn.
+- Thời gian từng lượt nói được dựng từ độ dài câu, vì cuộc họp giả không có ghi âm.
+
+```bash
+uv run meety-memory-eval index --yes       # nạp 6 cuộc họp (embedding)
+uv run meety-memory-eval retrieval --yes   # so ba cách tìm
+uv run meety-memory-eval run --yes         # hỏi agent và chấm
+```
+
 ## Bộ đo chép lời
 
 Meety đi kèm một bộ đo công khai trên các cuộc họp tiếng Việt có đáp án: tỉ lệ lỗi từ (WER), tỉ lệ số liệu chép đúng, gắn đúng người nói, độ trễ và chi phí, so với faster-whisper và gpt-4o-transcribe. Kết quả sẽ được đặt ở đây khi có.
@@ -115,11 +141,11 @@ src/meety/
   agent/    trả lời: agent LangGraph, kiểm tra và chạy SQL, bộ chấm
   minutes/  biên bản sau họp và bộ chấm
   company/  schema và dữ liệu chuỗi cà phê giả lập
-  memory/   trí nhớ cuộc họp
+  memory/   trí nhớ cuộc họp: lưu, tìm kết hợp, trả lời có trích dẫn, bộ chấm
   api/      FastAPI, Telegram
   bench/    chỉ số chấm chép lời (WER, số liệu đúng)
 bench/      dữ liệu và kết quả bộ đo chép lời
-evals/      bộ chấm Text-to-SQL và biên bản, kết quả từng lượt
+evals/      bộ chấm Text-to-SQL, biên bản, trí nhớ; kết quả từng lượt
 tests/
 ```
 
