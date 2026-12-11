@@ -12,6 +12,59 @@ Trợ lý AI dự họp Google Meet cho tiếng Việt: chép lời, trả lời
 - Sau họp: chép lại từ ghi âm, viết biên bản (kết luận, việc cần làm, cần kiểm lại), gửi qua Telegram.
 - Nhớ các cuộc họp trước, trả lời kèm link nhảy đúng giây trong ghi âm.
 
+## Luồng hệ thống
+
+**Sau cuộc họp:** từ ghi âm đến biên bản và trí nhớ.
+
+```mermaid
+flowchart LR
+  meet["Bot Google Meet<br/>Playwright, thu âm WebRTC trong trang"]
+  upload["Tải file ghi âm<br/>trang demo, meety-process"]
+  asr["Chép lời, tách người nói<br/>gpt-4o-transcribe-diarize"]:::openai
+  clean["Gộp lượt nói<br/>sửa tên riêng sai dấu"]
+  minutes["Viết biên bản<br/>JSON: kết luận, việc, cần kiểm lại"]:::openai
+  index["Lưu trí nhớ<br/>đoạn 3 lượt nói + embedding"]:::openai
+  bot[("Postgres: schema bot<br/>cuộc họp, biên bản, đoạn + vector")]
+  notify["Gửi biên bản<br/>vào Telegram"]
+  meet --> asr
+  upload --> asr --> clean --> minutes --> index --> bot
+  index --> notify
+  classDef openai fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+```
+
+**Hỏi lại:** hai agent LangGraph, gọi từ Telegram hoặc trang demo.
+
+```mermaid
+flowchart TB
+  subgraph MEM["Agent trí nhớ: hỏi về các cuộc họp (Telegram /hoi, /moi · demo /ask)"]
+    direction LR
+    plan["plan: đọc lịch sử,<br/>viết lại câu cụt"]:::openai
+    retrieve["retrieve: theo nghĩa + từ khoá<br/>(RRF), lọc ngày"]
+    answer["answer: chỉ dựa trên 6 đoạn,<br/>trích dẫn đúng giây"]:::openai
+    compact["compact: tóm tắt<br/>khi quá 6 lượt"]:::openai
+    bot[("Postgres: schema bot")]
+    threads[("Postgres: lịch sử trò chuyện<br/>PostgresSaver")]
+    plan --> retrieve --> answer --> compact
+    bot -. "6 đoạn" .-> retrieve
+    compact <--> threads
+  end
+  subgraph SQL["Agent Text-to-SQL: hỏi số liệu kinh doanh (Telegram /so · demo /data)"]
+    direction LR
+    write["write_sql:<br/>một câu SELECT"]:::openai
+    check["Kiểm tra sqlglot:<br/>chỉ schema company"]
+    run["run_sql:<br/>READ ONLY, 5 giây"]
+    sqlanswer["answer<br/>kèm bảng"]:::openai
+    company[("Postgres: schema company<br/>user chỉ đọc meety_reader")]
+    write --> check --> run --> sqlanswer
+    company -. "đọc" .-> run
+    run -. "lỗi: viết lại, tối đa 3 lần" .-> write
+  end
+  MEM ~~~ SQL
+  classDef openai fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+```
+
+Khối xanh đậm viền: bước gọi OpenAI (tốn tiền; mô hình ngôn ngữ là gpt-6-luna). Các khối còn lại: code chạy trên máy. Trụ: bảng trong Postgres 17 + pgvector.
+
 ## Trả lời bằng dữ liệu (Text-to-SQL)
 
 Hỏi bằng tiếng Việt, Meety viết câu SQL, kiểm tra, chạy trên dữ liệu công ty rồi trả lời. Luồng agent viết bằng LangGraph: viết SQL → kiểm tra và chạy → trả lời; câu SQL lỗi hoặc không an toàn được gửi lại cho mô hình sửa, tối đa 3 lần.
