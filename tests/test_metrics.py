@@ -136,3 +136,45 @@ def test_spoken_dates_hours_and_decimals():
         "Hạn hai mươi tháng một năm hai nghìn không trăm hai mươi bảy, đóng hai mươi mốt giờ, "
         "còn tám phẩy năm ki lô gam"
     )
+
+
+@pytest.mark.parametrize(
+    ("reference", "hypothesis", "recall"),
+    [
+        # "năm", "tư", "một" là từ thường khi không đứng trong một con số
+        (["2"], "thuê mặt bằng 2 năm", 1.0),
+        (["2026"], "doanh thu năm 2026", 1.0),
+        (["50 triệu"], "đầu tư 50 triệu", 1.0),
+        (["15"], "hợp đồng 10 năm", 0.0),
+        (["21"], "hai mươi một người", 1.0),
+        (["20"], "hai mươi mốt", 0.0),
+        (["2 triệu"], "hai triệu rưỡi", 0.0),
+        (["2.000"], "hai nghìn ba trăm", 0.0),
+        (["12"], "tháng mười hai", 1.0),
+        (["2"], "tháng mười hai", 0.0),
+        (["105"], "một trăm lẻ năm", 1.0),
+        # hai số đứng cạnh nhau là hai số riêng
+        (["20", "25"], "từ 20-25 kg", 1.0),
+        (["3", "4"], "3 4 người", 1.0),
+        (["2", "2"], "hoà 2-2", 1.0),
+        # viết tắt
+        (["59.000"], "giá 59k", 1.0),
+        (["2 triệu"], "đặt 2tr", 1.0),
+    ],
+)
+def test_number_recall_edge_cases(reference, hypothesis, recall):
+    assert number_recall(reference, hypothesis) == recall
+
+
+def test_spoken_abbreviations_and_glued_units():
+    assert spoken("giá 59k, đặt 2tr, chờ 30p, hẹn 5h30p, dài 30cm") == (
+        "giá năm mươi chín nghìn, đặt hai triệu, chờ ba mươi phút, hẹn năm giờ ba mươi, "
+        "dài ba mươi cm"
+    )
+
+
+def test_spoken_long_numbers_and_leading_zero():
+    assert spoken("0,125") == "không phẩy một trăm hai mươi lăm"
+    assert spoken("1.000.000.000.000") == "một nghìn tỷ"
+    assert spoken("gọi 0912345678") == "gọi không chín một hai ba bốn năm sáu bảy tám"
+    assert read_integer(10**18) == "một tỷ tỷ"

@@ -1,5 +1,4 @@
 import json
-import os
 from datetime import date
 
 import psycopg
@@ -9,7 +8,6 @@ from meety.agent.eval import EVAL_DIR, Question, judge, load_questions, results_
 from meety.agent.sql import QueryResult, check_sql, run_readonly
 from meety.agent.text_to_sql import GIVE_UP, TextToSQLAgent, date_ranges
 from meety.company.seed import generate, seed
-from meety.config import get_settings
 
 TODAY, QUESTIONS = load_questions(EVAL_DIR / "basic.json")
 SETS = {name: load_questions(EVAL_DIR / f"{name}.json")[1] for name in ("basic", "hard")}
@@ -98,16 +96,9 @@ def sql_reply(query):
 
 
 @pytest.fixture(scope="module")
-def reader_url():
-    settings = get_settings()
-    try:
-        psycopg.connect(settings.database_url, connect_timeout=3).close()
-    except psycopg.OperationalError:
-        if os.environ.get("MEETY_REQUIRE_DB"):  # CI: thiếu Postgres là lỗi, không được bỏ qua
-            raise
-        pytest.skip("Không có Postgres: chạy `docker compose up -d db`")
-    seed(settings.database_url, settings.reader_database_url)
-    return settings.reader_database_url
+def reader_url(test_db_url, test_reader_url):
+    seed(test_db_url, test_reader_url)
+    return test_reader_url
 
 
 @pytest.mark.parametrize("set_name", SETS)

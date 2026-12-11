@@ -11,20 +11,20 @@ import re
 import unicodedata
 
 DIGITS = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"]
-SCALES = ["", "nghìn", "triệu", "tỷ"]
+SCALES = ["nghìn", "triệu", "tỷ"]
 
-# Cách đọc khác nhau của cùng một số: đưa về một dạng trước khi so.
+# Cách viết khác nhau của cùng một từ: đưa về một dạng trước khi so.
 VARIANTS = {
-    "lăm": "năm",
-    "mốt": "một",
-    "tư": "bốn",
-    "lẻ": "linh",
+    "nhăm": "lăm",
     "ngàn": "nghìn",
     "tỉ": "tỷ",
     "kilogram": "kg",
     "kilôgam": "kg",
     "kilôgram": "kg",
 }
+# Chỉ đổi khi đứng sau "mươi" ("hai mươi một" = "hai mươi mốt"); đứng riêng thì "tư" trong
+# "đầu tư", "mốt" trong "ngày mốt" là từ thường.
+AFTER_TENS = {"một": "mốt", "bốn": "tư"}
 
 
 def _tens(n: int, full: bool) -> list[str]:
@@ -68,9 +68,15 @@ def read_integer(n: int) -> str:
         if group == 0:
             continue
         words += _hundreds(group, full=i < top)
-        if SCALES[i]:
-            words.append(SCALES[i])
+        words += _scale(i)
     return " ".join(words)
+
+
+def _scale(i: int) -> list[str]:
+    """Tên hàng của nhóm thứ i (đếm từ 0 ở hàng đơn vị): nghìn, triệu, tỷ, nghìn tỷ, triệu tỷ..."""
+    if i == 0:
+        return []
+    return [SCALES[(i - 1) % 3]] + ["tỷ"] * ((i - 1) // 3)
 
 
 def canonical_number(token: str) -> str:
@@ -86,14 +92,24 @@ def canonical_number(token: str) -> str:
     for sep in (".", ","):
         if sep in token:
             parts = token.split(sep)
-            if len(parts) > 2 or len(parts[1]) == 3:
+            # "0,125" là số thập phân: không ai viết hàng nghìn bắt đầu bằng 0
+            if len(parts) > 2 or (len(parts[1]) == 3 and parts[0] != "0"):
                 return "".join(parts)
             return f"{parts[0]}.{parts[1]}"
     return token
 
 
+def read_digits(token: str) -> str:
+    return " ".join(DIGITS[int(d)] for d in token if d.isdigit())
+
+
 def read_number(token: str) -> str:
-    """Đọc một số: "335.000" -> "ba trăm ba mươi lăm nghìn", "8,5" -> "tám phẩy năm"."""
+    """Đọc một số: "335.000" -> "ba trăm ba mươi lăm nghìn", "8,5" -> "tám phẩy năm".
+
+    Chuỗi số liền bắt đầu bằng 0 hoặc dài từ 10 chữ số (số điện thoại, mã đơn) đọc từng chữ số.
+    """
+    if token.isdigit() and ((len(token) > 1 and token[0] == "0") or len(token) >= 10):
+        return read_digits(token)
     whole, _, frac = canonical_number(token).partition(".")
     words = read_integer(int(whole))
     if not frac:
@@ -105,15 +121,19 @@ def read_number(token: str) -> str:
 
 
 _DATE = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b")
-_HOUR = re.compile(r"\b(\d{1,2})h(\d{2})?\b")
+_HOUR = re.compile(r"\b(\d{1,2})h(\d{2})?(?:ph|p)?\b")
 _PERCENT = re.compile(r"(\d+(?:,\d+)?)\s*%")
 _KG = re.compile(r"(\d)\s*kg\b")
-_RANGE = re.compile(r"(\d)-(\d)")
+# viết tắt hay gặp: 59k, 2tr, 30p
+_ABBR = re.compile(r"(\d)\s*(k|tr|ph|p)\b")
+_ABBR_WORDS = {"k": "nghìn", "tr": "triệu", "ph": "phút", "p": "phút"}
+# "20-25", "hoà 2-2": hai số riêng, ngắt bằng dấu phẩy để không dính thành một số dài
+_RANGE = re.compile(r"(\d)\s*-\s*(\d)")
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
-# một "con số" khi chấm: cả ngày, giờ, phần trăm, "397 triệu" là một cụm
+# một "con số" khi chấm: cả ngày, giờ, phần trăm, "397 triệu", "59k" là một cụm
 _NUMBER_PHRASE = re.compile(
     r"\b\d{1,2}/\d{1,2}(?:/\d{4})?\b|\b\d{1,2}h(?:\d{2})?\b"
-    r"|\d+(?:[.,]\d+)*(?:\s*%|\s+(?:nghìn|ngàn|triệu|tỷ|tỉ)\b)?"
+    r"|\d+(?:[.,]\d+)*(?:\s*%|\s*(?:nghìn|ngàn|triệu|tỷ|tỉ|k|tr)\b)?"
 )
 
 
@@ -129,7 +149,11 @@ def _hour(m: re.Match) -> str:
 
 
 def _number(m: re.Match) -> str:
-    return read_number(m.group(0))
+    words = read_number(m.group(0))
+    # số dính vào chữ ("30cm"): chèn khoảng trắng để không thành "ba mươicm"
+    before = m.string[m.start() - 1 : m.start()]
+    after = m.string[m.end() : m.end() + 1]
+    return (" " if before.isalpha() else "") + words + (" " if after.isalpha() else "")
 
 
 def spoken(text: str) -> str:
@@ -138,7 +162,8 @@ def spoken(text: str) -> str:
     text = _HOUR.sub(_hour, text)
     text = _PERCENT.sub(lambda m: f"{m.group(1)} phần trăm", text)
     text = _KG.sub(r"\1 ki lô gam", text)
-    text = _RANGE.sub(r"\1 \2", text)
+    text = _ABBR.sub(lambda m: f"{m.group(1)} {_ABBR_WORDS[m.group(2)]}", text)
+    text = _RANGE.sub(r"\1, \2", text)
     return _NUMBER.sub(_number, text)
 
 
@@ -148,7 +173,15 @@ _KILO = re.compile(r"\bki\s*-?\s*lô\s*-?\s*(gam|gram)\b|\bkg\b")
 
 def _words(spoken_text: str) -> list[str]:
     text = _KILO.sub(" kg ", unicodedata.normalize("NFC", spoken_text).lower())
-    return [VARIANTS.get(w, w) for w in _WORD.findall(text)]
+    out: list[str] = []
+    for w in _WORD.findall(text):
+        w = VARIANTS.get(w, w)
+        if out and out[-1] == "mươi":
+            w = AFTER_TENS.get(w, w)
+        elif w == "lẻ" and out and out[-1] in ("trăm", *SCALES):
+            w = "linh"
+        out.append(w)
+    return out
 
 
 def spoken_words(text: str) -> list[str]:
@@ -162,9 +195,15 @@ def spoken_clauses(text: str) -> list[list[str]]:
     return [w for part in re.split(r"[.,;:!?…\n]", spoken(text)) if (w := _words(part))]
 
 
-# "không" vừa là số 0 vừa là "không" thường ("trước 20/01 không?"): không tính là từ số
-NUMBER_WORDS = set(DIGITS[1:]) | {"mười", "mươi", "trăm", "nghìn", "triệu", "tỷ", "linh", "phẩy"}
-NUMBER_WORDS |= {v for k, v in VARIANTS.items() if k in {"lăm", "mốt", "tư", "lẻ", "ngàn", "tỉ"}}
+# Từ nối: sau chúng, một chữ số vẫn thuộc cùng con số ("hai mươi | bảy", "hai nghìn | ba trăm").
+JOINERS = {"mươi", "mười", "trăm", "linh", "phẩy", *SCALES}
+# Từ luôn nối dài con số đứng trước ("hai | trăm", "hai | triệu", "hai triệu | rưỡi").
+EXTENDERS = {"mươi", "trăm", "linh", "phẩy", "rưỡi", *SCALES}
+# Chỉ là hàng đơn vị khi đứng sau "mươi" / "mười".
+UNIT_ONLY = {"mốt", "tư", "lăm"}
+# Chữ số nhưng cũng là từ thường: "năm" (năm tháng), "một" (mỗi: "335 nghìn một kg"),
+# "không". Chỉ nối dài con số khi ngay sau là một hàng ("năm trăm", "không trăm").
+AMBIGUOUS = {"một", "năm", "không"}
 
 
 def number_phrases(text: str) -> list[str]:
@@ -172,25 +211,38 @@ def number_phrases(text: str) -> list[str]:
     return _NUMBER_PHRASE.findall(unicodedata.normalize("NFC", text))
 
 
-def _continues(words: list[str], i: int) -> bool:
-    """Từ ở vị trí i có nối dài con số đứng trước không. "một" theo sau là từ thường thì
-    nghĩa là "mỗi" ("335 nghìn một kg"), không phải hàng đơn vị."""
-    if i >= len(words) or words[i] not in NUMBER_WORDS:
+def _continues_right(words: list[str], i: int) -> bool:
+    """Từ ở vị trí i có nối dài con số kết thúc ở i - 1 không."""
+    if i >= len(words):
         return False
-    if words[i] == "một":
-        return i + 1 < len(words) and words[i + 1] in NUMBER_WORDS
-    return True
+    w, last = words[i], words[i - 1]
+    if w in EXTENDERS:
+        return True
+    if w in UNIT_ONLY:
+        return last in ("mươi", "mười")
+    if w in DIGITS:
+        if last not in JOINERS:
+            return False  # "3 4 người", "năm 2026": hai số đứng cạnh nhau
+        if w in AMBIGUOUS:
+            return i + 1 < len(words) and words[i + 1] in EXTENDERS
+        return True
+    return False
+
+
+def _continues_left(words: list[str], i: int) -> bool:
+    """Con số bắt đầu ở i có phải đuôi của một số dài hơn không ("mười | hai", "trăm | hai")."""
+    return i > 0 and words[i - 1] in JOINERS
 
 
 def count_phrase(words: list[str], phrase: list[str]) -> int:
     """Số lần cụm số xuất hiện trọn vẹn: không dính vào một số dài hơn ("hai mươi" trong
-    "hai mươi bảy" không tính)."""
+    "hai mươi bảy" không tính, trong "hai mươi năm" thì tính)."""
     n, count, i = len(phrase), 0, 0
     while i + n <= len(words):
         if (
             words[i : i + n] == phrase
-            and (i == 0 or words[i - 1] not in NUMBER_WORDS)
-            and not _continues(words, i + n)
+            and not _continues_left(words, i)
+            and not _continues_right(words, i + n)
         ):
             count += 1
             i += n

@@ -151,8 +151,29 @@ def rescore(path: Path) -> int:
         minutes = Minutes.model_validate(old["minutes"])
         scores.append(score_meeting(gold[old["id"]], minutes) | {"minutes": old["minutes"]})
     data["minutes"] = {"summary": summarize(scores), "meetings": scores}
+
+    # câu trả lời trí nhớ: chấm lại câu chữ và trích dẫn đã lưu
+    references = {m.id: m.reference for m in load_meetings(BENCH)}
+    questions = {q.id: q for q in load_questions()[1]}
+    for r in data["memory"]["records"]:
+        q = questions[r["id"]]
+        if q.expect == "not_found":
+            r["answer_ok"] = not r["found"]
+            continue
+        r["answer_ok"] = r["found"] and matches(r["answer"], q.keys)
+        r["citation_ok"] = any(
+            cites_gold(Hit(mid, "", None, 0, 0, start, end, "", 0.0), q.gold, references)
+            for mid, start, end in r["citations"]
+        )
+    data["memory"]["summary"] = summarize_answers(data["memory"]["records"])
+
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    m = data["memory"]["summary"]
     print(f"{path.name}: {summary_line(data['minutes']['summary'])}")
+    print(
+        f"  trí nhớ: trả lời {m['answers'] * 100:.0f}%, trích dẫn {m['citations'] * 100:.0f}%, "
+        f"nói không có {m['not_found'] * 100:.0f}%"
+    )
     return 0
 
 

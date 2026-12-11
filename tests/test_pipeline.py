@@ -22,7 +22,7 @@ TERMS = [Term("Láng Hạ"), Term("Hoàn Kiếm"), Term("Cầu Giấy"), Term("B
         ("Vậy lãng hạ bốn mươi kg", "Vậy Láng Hạ bốn mươi kg"),
         ("Kho hoàng kiếm chứa được", "Kho Hoàn Kiếm chứa được"),
         ("Cầu giấy, ba mươi kg", "Cầu Giấy, ba mươi kg"),
-        ("mua hai tặng một bánh mì quê", "mua hai tặng một bánh mì que"),
+        ("mua hai tặng một bánh mì qué", "mua hai tặng một bánh mì que"),
         # tên ngắn (dưới 8 chữ cái) chỉ sửa khi bỏ dấu giống hệt, lệch một chữ thì không
         ("long hạ giá", "long hạ giá"),
         # hai âm tiết cách nhau bằng dấu câu thì không phải một tên
@@ -31,6 +31,29 @@ TERMS = [Term("Láng Hạ"), Term("Hoàn Kiếm"), Term("Cầu Giấy"), Term("B
 )
 def test_fix_terms(heard, fixed):
     assert fix_terms(heard, TERMS) == fixed
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        # từ thường giống tên cửa hàng hoặc tên món khi bỏ dấu: không được sửa
+        "nhu cầu giảm mạnh tuần này",
+        "khách yêu cầu giảm giá",
+        "câu giải thích này",
+        "lô cà phê đến hôm qua",
+        "cà phê để lâu bị mất mùi",
+        "cà phê đều ngon",
+        "bánh mì quá đắt",
+    ],
+)
+def test_fix_terms_leaves_ordinary_words(sentence):
+    terms = TERMS + [Term("Cà phê đen", proper=False)]
+    assert fix_terms(sentence, terms) == sentence
+
+
+def test_fix_terms_tone_only_for_dishes_and_nfd_input():
+    assert fix_terms("trà đáo ngon", [Term("Trà đào", proper=False)]) == "trà đào ngon"
+    assert fix_terms(unicodedata.normalize("NFD", "lãng hạ"), TERMS) == "Láng Hạ"
 
 
 def test_fix_terms_leaves_people_names_out():

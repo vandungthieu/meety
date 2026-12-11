@@ -55,4 +55,4 @@ Kết quả chép lời được lưu ở `bench/results/<hệ thống>/<mã>.js
 | Người nói đúng | Tỉ lệ lượt nói được gắn đúng tên, so với lượt chép trùng thời gian nhiều nhất; "—" khi hệ thống không gắn người nói |
 | RTF | Thời gian chép chia độ dài ghi âm; dưới 1 là nhanh hơn thời gian thực |
 
-Chưa có: cách nói tắt ("một triệu rưỡi", "40 triệu 2") chưa được hiểu; độ trễ trả lời và chi phí sẽ thêm sau. Chấm biên bản và hỏi đáp trên bản chép lời: `meety-e2e` (xem README chính).
+Viết tắt "59k", "2tr", "30p" được đổi ra chữ trước khi so. Chưa có: cách nói tắt ("một triệu rưỡi", "40 triệu 2") chưa được hiểu; độ trễ trả lời và chi phí sẽ thêm sau. Chấm biên bản và hỏi đáp trên bản chép lời: `meety-e2e` (xem README chính).

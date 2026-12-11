@@ -130,7 +130,7 @@ Tải một file ghi âm lên, Meety chạy cả luồng ([pipeline.py](src/meet
 
 1. **Chép lời có tách người nói** (`gpt-4o-transcribe-diarize`). Mỗi người có một mẫu giọng ngắn (2–10 giây, tối đa 4 người mỗi cuộc họp), nên lượt nói được gắn đúng tên chứ không phải "A", "B". Biên bản cần tên để biết ai nhận việc.
 2. **Gộp lượt nói**: bộ chép lời cắt theo khoảng lặng, một câu dài thành nhiều đoạn; các đoạn liền nhau của cùng một người được gộp lại.
-3. **Sửa tên riêng** ([glossary.py](src/meety/glossary.py)): "lãng hạ" → "Láng Hạ", "hoàng kiếm" → "Hoàn Kiếm", theo danh sách cửa hàng và món trong dữ liệu công ty. So sau khi bỏ dấu; tên người không đưa vào vì "Gia Hân" bỏ dấu trùng "gia hạn".
+3. **Sửa tên riêng** ([glossary.py](src/meety/glossary.py)): "lãng hạ" → "Láng Hạ", "hoàng kiếm" → "Hoàn Kiếm", theo danh sách cửa hàng và món trong dữ liệu công ty. Luật so khắt khe để không sửa nhầm câu thường: tên cửa hàng phải trùng mọi âm tiết khi bỏ dấu, chỉ cho lệch "n" / "ng" ở cuối một âm tiết ("nhu cầu giảm" không thành "nhu Cầu Giấy"); tên món chỉ sửa khi sai dấu thanh ("cà phê đến" không thành "cà phê đen"). Tên người không đưa vào vì "Gia Hân" bỏ dấu trùng "gia hạn".
 4. **Viết biên bản** và **lưu vào trí nhớ** (như hai phần trên).
 
 ### Ghi âm giả để đo
@@ -164,6 +164,7 @@ Chấm bằng đúng đáp án của phần biên bản và trí nhớ, trên b�
 
 - Cả 2 "số bịa" và câu trả lời sai duy nhất đều do chép lời sai số (18,72 triệu, 87 kg). Biên bản tự ghi cả hai số vào mục "Cần kiểm lại" vì không khớp với các số khác trong họp.
 - Việc cần làm bị sót là "Minh hỏi lại giảm 3%": chép lời nghe thành "Mình", nên không còn ai nhận việc.
+- Agent phản biện ([.claude/agents/critic.md](.claude/agents/critic.md)) tìm ra 6 lỗi ở bước sửa tên riêng và bộ chấm số (sửa nhầm "nhu cầu giảm", coi "năm" trong "2 năm" là chữ số, "20-25" chặn nhau, không hiểu "59k"...). Đã sửa, thêm 26 test; chấm lại kết quả đã lưu không đổi điểm nào.
 - Lần chạy đầu chỉ được 76% câu trả lời đúng. Ba sửa đổi đưa lên 95%: bộ chấm so cả cách đọc số ("31 tháng 12" = "31/12"), prompt dặn viết lại số bằng chữ số, và bước sửa tên riêng.
 
 ### Trang demo
