@@ -5,7 +5,7 @@
   if (window.__meety) return;
   const state = {
     ctx: null, dest: null, analyser: null, recorder: null,
-    tracks: [], seq: 0, pending: 0, lastVoice: Date.now(),
+    tracks: [], pcs: [], seq: 0, pending: 0, lastVoice: Date.now(),
   };
   window.__meety = state;
 
@@ -44,18 +44,21 @@
     const source = state.ctx.createMediaStreamSource(stream);
     source.connect(state.dest);
     source.connect(state.analyser);
-    state.tracks.push({ id: track.id, sink });
+    state.tracks.push({ id: track.id, sink, track });
   }
 
-  const Original = window.RTCPeerConnection;
-  function Patched(...args) {
-    const pc = new Original(...args);
-    pc.addEventListener("track", (event) => addTrack(event.track));
-    return pc;
-  }
-  Patched.prototype = Original.prototype;
-  Object.setPrototypeOf(Patched, Original); // giữ các hàm tĩnh như generateCertificate
-  window.RTCPeerConnection = Patched;
+  // Không thay RTCPeerConnection (Meet kế thừa nó: thay bằng hàm bọc làm hỏng trang). Chỉ móc
+  // vào setRemoteDescription: mọi kết nối nhận luồng từ xa đều gọi hàm này trước sự kiện "track".
+  const proto = window.RTCPeerConnection.prototype;
+  const setRemote = proto.setRemoteDescription;
+  proto.setRemoteDescription = function (...args) {
+    if (!this.__meetyHooked) {
+      this.__meetyHooked = true;
+      state.pcs.push(this);
+      this.addEventListener("track", (event) => addTrack(event.track));
+    }
+    return setRemote.apply(this, args);
+  };
 
   function toBase64(buffer) {
     const bytes = new Uint8Array(buffer);
@@ -98,6 +101,26 @@
       };
       recorder.stop();
     });
+
+  // Số liệu WebRTC của luồng âm thanh nhận được: có byte, có mức âm thanh không. Dùng để phân biệt
+  // "không ai nói" với "nhận được tiếng nhưng ghi không ra".
+  state.stats = async () => {
+    const out = [];
+    for (const pc of state.pcs) {
+      try {
+        const report = await pc.getStats();
+        report.forEach((s) => {
+          if (s.type === "inbound-rtp" && s.kind === "audio") {
+            out.push({ bytes: s.bytesReceived || 0, energy: s.totalAudioEnergy || 0 });
+          }
+        });
+      } catch (e) {}
+    }
+    return {
+      inbound: out,
+      tracks: state.tracks.map((t) => ({ muted: t.track.muted, state: t.track.readyState })),
+    };
+  };
 
   state.info = () => ({
     tracks: state.tracks.length,

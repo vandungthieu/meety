@@ -2,7 +2,7 @@
 
 Trợ lý AI dự họp Google Meet cho tiếng Việt: chép lời, trả lời bằng dữ liệu, biên bản có số liệu đúng.
 
-> **Trạng thái:** chạy được trọn luồng từ file ghi âm: chép lời có tách người nói → biên bản → trí nhớ giữa các cuộc họp có trích dẫn đúng giây, cùng agent trả lời bằng dữ liệu (Text-to-SQL), trang demo và bot Telegram. Bot vào Google Meet đã viết xong, đang chờ thử trên cuộc họp thật. Trả lời bằng giọng nói trong họp chưa làm.
+> **Trạng thái:** chạy được trọn luồng từ file ghi âm: chép lời có tách người nói → biên bản → trí nhớ giữa các cuộc họp có trích dẫn đúng giây, cùng agent trả lời bằng dữ liệu (Text-to-SQL), trang demo và bot Telegram. Đã có bot vào Google Meet. Trả lời bằng giọng nói trong họp chưa làm.
 
 ## Meety sẽ làm gì
 
@@ -262,7 +262,7 @@ Giới hạn và rủi ro:
 - Google lọc bot ở phòng chờ: người không có trong lời mời dễ bị xếp vào hàng "đáng ngờ" và bị từ chối nếu chủ phòng không tự cho vào. Hãy mời email của bot vào lịch họp.
 - Tài khoản bot có thể bị Google khoá. Dùng tài khoản riêng cho bot, không dùng tài khoản chính.
 - Giao diện Meet đổi thường xuyên: mọi chữ trên nút mà bot dựa vào nằm ở `TEXT` trong [bot.py](src/meety/meet/bot.py) (tiếng Anh và tiếng Việt). Nên đặt ngôn ngữ tài khoản bot là English.
-- Test chạy trong Chromium thật nhưng trên trang giả: kiểm được việc thu âm WebRTC (file có tiếng, không im lặng) và luồng vào họp, báo ghi âm, rời họp; không thay được việc thử trên Meet thật.
+- Test chạy trong Chromium thật nhưng trên trang giả: kiểm được việc thu âm WebRTC (file có tiếng, không im lặng) và luồng vào họp, báo ghi âm, rời họp.
 
 ```bash
 uv sync --extra meet
@@ -270,6 +270,8 @@ uv run playwright install chromium     # cho test; bot dùng Chrome cài sẵn t
 uv run meety-meet login                # tự đăng nhập tài khoản Google của bot
 uv run meety-meet join https://meet.google.com/abc-defg-hij --title "Họp tuần" --speakers Lan Minh --yes
 ```
+
+Chưa có tài khoản cho bot thì thử vào như khách: `meety-meet join <link> --guest "Meety (ghi biên bản)"`. Bot dùng một profile Chrome trống (xoá sau khi họp), gõ tên rồi chờ chủ phòng duyệt. Cuộc họp tạo từ Gmail cá nhân thường cho khách xin vào, nhưng Meet hay chặn trình duyệt tự động theo cách này.
 
 ## Telegram
 

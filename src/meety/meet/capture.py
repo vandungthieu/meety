@@ -60,6 +60,9 @@ class AudioCapture:
     async def info(self, page) -> dict:
         return await page.evaluate("() => window.__meety.info()")
 
+    async def stats(self, page) -> dict:
+        return await page.evaluate("() => window.__meety.stats()")
+
     async def stop(self, page) -> Path:
         try:
             await page.evaluate("() => window.__meety.stop()")

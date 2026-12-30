@@ -2,6 +2,7 @@
 
     meety-meet login                    mở Chrome của bot để bạn tự đăng nhập tài khoản Google
     meety-meet join <link> --title "Họp tuần" --speakers Lan Minh --yes
+    meety-meet join <link> --guest "Meety (ghi biên bản)"   vào như khách, không cần tài khoản
 
 Không có --yes thì chỉ ghi âm, không gọi API; xử lý sau bằng `meety-process`.
 """
@@ -72,6 +73,7 @@ def cmd_join(args: argparse.Namespace, settings) -> int:
         silence_limit_s=args.silence_minutes * 60,
         max_duration_s=args.max_minutes * 60,
         on_status=lambda s: print(f"  ... {s}", flush=True),
+        guest_name=args.guest,
     )
     print("Bot đang vào họp. Bấm Ctrl+C để dừng ghi và rời họp.")
     try:
@@ -125,6 +127,11 @@ def main(argv: list[str] | None = None) -> int:
     j.add_argument("--silence-minutes", type=float, default=5, help="im lặng bao lâu thì rời")
     j.add_argument("--max-minutes", type=float, default=180, help="ghi tối đa bao nhiêu phút")
     j.add_argument("--headless", action="store_true", help="chạy Chrome ẩn (Meet hay chặn)")
+    j.add_argument(
+        "--guest",
+        metavar="TÊN",
+        help="vào như khách với tên này, không cần tài khoản (chủ phòng phải duyệt; Meet hay chặn)",
+    )
     j.add_argument("--yes", action="store_true", help="đồng ý gọi API chép lời và viết biên bản")
     args = parser.parse_args(argv)
 

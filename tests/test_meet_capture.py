@@ -93,7 +93,7 @@ def test_records_remote_webrtc_audio(tmp_path):
 # Trang Meet giả: chỉ để kiểm luồng của bot (tìm nút, xin vào, chat, phát hiện họp kết thúc),
 # không thay được việc thử trên Meet thật.
 FAKE_MEET = """<!doctype html><html><body>
-<div id="prejoin">%s<button onclick="join()">Ask to join</button></div>
+<div id="prejoin">%s<button id="ask" onclick="join()">Ask to join</button></div>
 <script>
 function join() {
   document.getElementById("prejoin").remove();
@@ -113,18 +113,29 @@ function openChat() {
 </script></body></html>"""
 
 
-async def run_fake_meet(tmp_path, guest: bool, statuses: list | None = None):
+async def run_fake_meet(
+    tmp_path, guest: bool, statuses: list | None = None, guest_name: str | None = None
+):
     from meety.meet.bot import MeetBot
 
-    html = FAKE_MEET % ('<input aria-label="Your name">' if guest else "")
+    # khách: nút xin vào chỉ bấm được sau khi gõ tên, như Meet thật
+    guest_box = (
+        '<input aria-label="Your name" '
+        "oninput=\"document.getElementById('ask').disabled = !this.value\">"
+        "<script>document.addEventListener('DOMContentLoaded', () => "
+        "document.getElementById('ask').disabled = true)</script>"
+    )
+    html = FAKE_MEET % (guest_box if guest else "")
     bot = MeetBot(
         tmp_path / "profile",
         headless=True,
         channel=None,
         admit_timeout_s=10,
         on_status=(statuses if statuses is not None else []).append,
+        guest_name=guest_name,
     )
-    (tmp_path / "profile").mkdir()
+    if not guest_name:
+        (tmp_path / "profile").mkdir()
 
     real_install = AudioCapture.install
 
@@ -157,3 +168,41 @@ def test_bot_refuses_to_join_as_guest(tmp_path):
 
     with pytest.raises(MeetError, match="chưa đăng nhập"):
         asyncio.run(run_fake_meet(tmp_path, guest=True))
+
+
+def test_bot_joins_as_guest_without_account(tmp_path):
+    statuses = []
+    result = asyncio.run(
+        run_fake_meet(tmp_path, guest=True, statuses=statuses, guest_name="Meety (ghi biên bản)")
+    )
+    assert result.reason == "ended"
+    assert "vào như khách: Meety (ghi biên bản)" in statuses
+    assert not (tmp_path / "profile").exists()  # khách dùng profile tạm, không cần đăng nhập
+
+
+def test_bot_already_in_call_without_prejoin_screen(tmp_path):
+    """Meet có thể đưa tài khoản đã được mời vào thẳng phòng, không có nút tham gia."""
+    from meety.meet.bot import MeetBot
+
+    html = FAKE_MEET.replace("%s", "").replace(
+        "</script></body>", "join();</script></body>"
+    )  # gọi join() ngay khi tải trang: không có màn hình chờ
+    (tmp_path / "profile").mkdir()
+    statuses = []
+    bot = MeetBot(tmp_path / "profile", headless=True, channel=None, on_status=statuses.append)
+    real_install = AudioCapture.install
+
+    async def install(self, context):
+        await context.route(
+            "https://meet.google.com/**",
+            lambda route: route.fulfill(body=html, content_type="text/html"),
+        )
+        await real_install(self, context)
+
+    AudioCapture.install = install
+    try:
+        result = asyncio.run(bot.run("https://meet.google.com/abc-defg-hij", tmp_path / "m.webm"))
+    finally:
+        AudioCapture.install = real_install
+    assert result.reason == "ended"
+    assert "đã vào họp (Meet cho vào thẳng)" in statuses
